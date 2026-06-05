@@ -41,6 +41,7 @@
 | `deploy:staging` | `node scripts/deploy/staging-release.mjs` | Run the repo-driven staging deploy helper over SSH |
 | `staging:data` | `node scripts/staging-data-rehearsal.mjs` | Run staging data lifecycle rehearsal: backup, seed, smoke, rollback-plan, restore |
 | `staging:readiness` | `node scripts/staging-readiness.mjs` | Run staging deploy + optional staging data lifecycle rehearsal in one command |
+| `production:cutover` | `node scripts/production-cutover-gate.mjs` | Run production cutover gate: doctor, release gate, dependency audit, secret scan, load baseline, checklist manifest |
 
 Examples:
 
@@ -60,8 +61,14 @@ pnpm ingest:smoke -- --api http://127.0.0.1:3001
 # staging data rehearsal (backup/restore is dry-run by default)
 pnpm staging:data -- --api https://staging.alirezasafeidev.ir --content-dir ./packages/content/src/__tests__/fixtures
 
+# local data lifecycle traceability drill without DB/network mutation
+pnpm staging:data -- --seed-dry-run --smoke-dry-run --artifact-file tmp/staging-data-dry-run.json
+
 # full staging readiness drill (deploy + data rehearsal)
 pnpm staging:readiness -- --sync-remote --smoke-query React --content-dir ./packages/content/src/__tests__/fixtures
+
+# production cutover gate dry-run / local artifact
+pnpm production:cutover -- --dry-run --skip-local-release-gate --skip-dependency-audit --skip-smoke --artifact-file tmp/production-cutover-dry-run.json
 ```
 
 Deployment flags:
@@ -75,18 +82,45 @@ Deployment flags:
 - `--ingest-pipeline`: runs `pnpm --filter @devatlas/api content:ingest` and validates machine-readable summary before smoke checks
 - `--insecure`: allow HTTPS requests to staging when self-signed cert is used
 
+`deploy:staging` flags:
+
+- `--skip-deploy`: skip SSH deploy and run smoke checks against the current staging URL
+- `--dry-run`: write a traceability artifact and print commands without SSH/curl/smoke execution
+- `--artifact-dir <path>`: write deploy manifest JSON (default `./tmp/staging-deploy`)
+- `--artifact-file <path>`: override the deploy manifest path
+- `--release-label <slug>`: release label stored in the manifest and forwarded to the remote script
+- `--ref <sha-or-tag>`: deploy/smoke a specific ref and record it in the manifest
+
 `staging:data` flags:
 
 - `--api <url>`: API base URL for smoke checks (default `https://staging.alirezasafeidev.ir`)
 - `--content-dir <path>`: content directory for canonical `db:seed` (default `CONTENT_DIR` or `./packages/content/src/__tests__/fixtures`)
+- `--database-url <url>`: database URL for real backup/restore/seed; prefer `DATABASE_URL` for secrets because package managers may echo CLI args; script logs/manifests redact credentials
 - `--backup-file <path>`: override backup file path (default `./tmp/devatlas-staging-data-<timestamp>.sql`)
 - `--execute-backup-restore`: run real backup/restore instead of dry-run for those two steps
+- `--dry-run`: dry-run every lifecycle step and write a manifest without requiring `DATABASE_URL`
 - `--skip-seed`: skip `db:seed`
 - `--seed-dry-run`: dry-run only for `db:seed`
 - `--smoke-dry-run`: skip smoke checks
 - `--require-positive`: pass `--require-positive` to smoke checks
 - `--insecure`: allow HTTPS requests to staging when self-signed cert is used
 - `--keep-backup`: keep the backup file when real restore was executed
+- `--artifact-dir <path>`: write staging data manifest JSON (default `./tmp/staging-data`)
+- `--artifact-file <path>`: override the staging data manifest path
+
+`production:cutover` flags:
+
+- `--api <url>`: API base URL for production/staging cutover smoke checks
+- `--web <url>`: optional public web URL for DNS/SSL landing smoke
+- `--load-iterations <n>`: repeat ready/metrics/search baseline checks (1-25, default 3)
+- `--release-owner <name>` / `--incident-owner <name>` / `--release-window <text>`: required launch ownership fields unless dry-run or `--allow-unassigned-owners`
+- `--skip-local-release-gate`: skip `pnpm lint/typecheck/test/build` when already validated by CI artifact
+- `--skip-dependency-audit`: skip `pnpm audit --audit-level high --prod` when network is unavailable
+- `--skip-secret-scan`: skip internal tracked-file secret scan
+- `--skip-smoke`: skip external load/smoke checks
+- `--dry-run`: write a manifest and print planned commands without executing external checks
+- `--artifact-dir <path>`: write cutover manifest JSON (default `./tmp/production-cutover`)
+- `--artifact-file <path>`: override the cutover manifest path
 
 `staging:readiness` flags:
 
@@ -125,6 +159,9 @@ Staging deploy helper examples:
 ```bash
 # smoke-only against the current staging release with temporary TLS
 pnpm deploy:staging -- --skip-deploy --insecure
+
+# local traceability drill without network/SSH
+pnpm deploy:staging -- --dry-run --skip-deploy --artifact-file tmp/staging-deploy-dry-run.json
 
 # sync remote repo snapshot on the VPS, deploy, then run public smoke checks
 pnpm deploy:staging -- --sync-remote --release-label <slug> --smoke-query React --insecure

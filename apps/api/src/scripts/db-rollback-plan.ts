@@ -18,6 +18,21 @@ function requireDatabaseUrl(): string {
   return databaseUrl;
 }
 
+function maskDatabaseUrl(databaseUrl: string): string {
+  try {
+    const parsed = new URL(databaseUrl);
+    if (parsed.username) {
+      parsed.username = '***';
+    }
+    if (parsed.password) {
+      parsed.password = '***';
+    }
+    return parsed.toString();
+  } catch {
+    return '<redacted>';
+  }
+}
+
 function loadJournal(): MigrationJournal {
   const journalPath = resolve(process.cwd(), 'drizzle/meta/_journal.json');
 
@@ -43,7 +58,7 @@ function main(): void {
 
   console.log('DevAtlas DB rollback plan');
   console.log('========================');
-  console.log(`Database: ${databaseUrl}`);
+  console.log(`Database: ${maskDatabaseUrl(databaseUrl)}`);
   console.log(`Latest migration tag: ${latestMigration.tag}`);
   console.log(`Migration file: ${migrationFile}`);
   console.log('');

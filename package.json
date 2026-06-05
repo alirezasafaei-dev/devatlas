@@ -51,6 +51,7 @@
     "deploy:staging": "node scripts/deploy/staging-release.mjs",
     "staging:data": "node scripts/staging-data-rehearsal.mjs",
     "staging:readiness": "node scripts/staging-readiness.mjs",
+    "production:cutover": "node scripts/production-cutover-gate.mjs",
     "agent:vps": "node scripts/vps-audit.mjs",
     "agent:preflight": "node scripts/agent-preflight.mjs",
     "agent:local:chat": "node scripts/local-llm.mjs chat",
