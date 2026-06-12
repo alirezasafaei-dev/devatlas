@@ -1,9 +1,5 @@
 # DevAtlas Platform
 
-<p align="center">
-  <img src="./assets/repo-preview.svg" alt="DevAtlas preview" width="100%" />
-</p>
-
 DevAtlas یک monorepo مبتنی بر `pnpm` و `turbo` برای یک پلتفرم محتوای فنی است. وضعیت فعلی پروژه روی دو اپ عملیاتی و چند پکیج مشترک متمرکز است:
 
 - `@devatlas/web` — فرانت‌اند عمومی با Next.js 16 و React 19
@@ -164,6 +160,4 @@ pnpm agent:auto --deepseek --deepseek-diff HEAD~1..HEAD
 - `docs/API-CONTRACE.md`
 - `docs/STANDARDS.md`
 - `docs/SCRIPTS.md`
-- `docs/AGENT_GUIDE.md`
 - `docs/CONTINUATION_PLAYBOOK.md`
-- `docs/OFFLINE_AI.md`
