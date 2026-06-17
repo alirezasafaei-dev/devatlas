@@ -1,9 +1,10 @@
-import { SetMetadata } from '@nestjs/common';
+import { SetMetadata } from "@nestjs/common";
 
-export const RATE_LIMIT_META_KEY = 'rate_limit';
+export const RATE_LIMIT_META_KEY = "rate_limit";
 
 export interface RateLimitOptions {
-  bucket: 'search' | 'ai';
+  bucket: "search" | "ai" | "health";
 }
 
-export const RateLimit = (options: RateLimitOptions) => SetMetadata(RATE_LIMIT_META_KEY, options);
+export const RateLimit = (options: RateLimitOptions) =>
+  SetMetadata(RATE_LIMIT_META_KEY, options);

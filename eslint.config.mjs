@@ -78,6 +78,13 @@ export default tseslint.config(
   },
 
   {
+    files: ["apps/web/**/*.spec.{ts,tsx}"],
+    rules: {
+      "import/no-unresolved": "off"
+    }
+  },
+
+  {
     plugins: {
       boundaries: pluginBoundaries
     },

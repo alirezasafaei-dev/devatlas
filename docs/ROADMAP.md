@@ -303,14 +303,14 @@
 |---|---|---|---|---|---|---|
 | Done | P0 | DB-01: تکمیل lifecycle رسمی Drizzle برای `generate/check/migrate/seed/rollback` | API | - | local و staging از flow رسمی repo استفاده می کنند؛ rollback به صورت migration compensating و runbook روشن شده است | `pnpm --filter @devatlas/api typecheck && pnpm --filter @devatlas/api test` |
 | Done | P0 | ENV-01: تکمیل env contract و fail-fast برای API/Web | Platform | DB-01 | `.env.example` کامل است؛ startup روی env ناقص fail می کند؛ matrix محیط ها versioned شده است | `pnpm doctor` |
-| Now | P0 | INGEST-01: اتصال ingestion واقعی `@devatlas/content` به DB/relations/search | API | DB-01, ENV-01 | ingest بدون دستکاری دستی DB انجام می شود؛ summary ماشین خوان دارد؛ smoke canonical از طریق `pnpm ingest:smoke` قابل اجرا است؛ داده بعد از ingest در API/search دیده می شود | `pnpm --filter @devatlas/api test` |
-| Now | P0 | SEARCH-TEST-01: integration/error-path tests برای search و search-results | API | INGEST-01 | happy path و error path جستجو quality gate دارند؛ whitespace-only query قبل از search reject می شود؛ query logging و DTO boundaries پوشش داده شده اند | `pnpm verify:api` |
+| Done | P0 | INGEST-01: اتصال ingestion واقعی `@devatlas/content` به DB/relations/search | API | DB-01, ENV-01 | ingest بدون دستکاری دستی DB انجام می شود؛ summary ماشین خوان دارد؛ smoke canonical از طریق `pnpm ingest:smoke` قابل اجرا است؛ داده بعد از ingest در API/search دیده می شود | `pnpm --filter @devatlas/api test` |
+| Done | P0 | SEARCH-TEST-01: integration/error-path tests برای search و search-results | API | INGEST-01 | happy path و error path جستجو quality gate دارند؛ whitespace-only query قبل از search reject می شود؛ query logging و DTO boundaries پوشش داده شده اند | `pnpm verify:api` |
 | Done | P1 | CI-01: هم راستاسازی CI با `verify:api` و `verify:web` | Platform | SEARCH-TEST-01 | PR path با `doctor/verify:api/verify:web` و push path با release gate کامل دقیقا از scriptهای repo استفاده می کنند | `pnpm verify:api && pnpm verify:web` |
-| Next | P1 | OBS-01: exporter/alerts برای latency, error rate, readiness, DB saturation | Platform | ENV-01 | failure detection بدون SSH ممکن باشد و alert حداقلی فعال شود | `pnpm health` |
-| Next | P1 | RUNBOOK-01: runbook عملیاتی release/migration/rollback/incident | Platform | DB-01, ENV-01, OBS-01 | release و rollback بدون دانش شفاهی قابل اجرا باشند | dry-run روی staging checklist |
-| Next | P1 | STAGING-PIPE-01: pipeline قابل ردیابی staging با artifact و commit SHA | Platform | CI-01, RUNBOOK-01 | deploy staging قابل رهگیری، smoke و rollback باشد | `pnpm deploy:staging -- --skip-deploy --insecure` |
-| Later | P1 | STAGING-DATA-01: seed, backup/restore rehearsal و DB lifecycle شبیه prod | Platform | STAGING-PIPE-01 | staging از نظر data lifecycle شبیه production شود | staging dry-run |
-| Later | P2 | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist | Platform | همه آیتم های قبلی | release candidate برای production gate آماده باشد | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
+| Done | P1 | OBS-01: exporter/alerts برای latency, error rate, readiness, DB saturation | Platform | ENV-01 | failure detection بدون SSH ممکن باشد و alert حداقلی فعال شود | `pnpm health` |
+| Done | P1 | RUNBOOK-01: runbook عملیاتی release/migration/rollback/incident | Platform | DB-01, ENV-01, OBS-01 | release و rollback بدون دانش شفاهی قابل اجرا باشند | dry-run روی staging checklist |
+| Done | P1 | STAGING-PIPE-01: pipeline قابل ردیابی staging با artifact و commit SHA | Platform | CI-01, RUNBOOK-01 | deploy staging قابل رهگیری، smoke و rollback باشد | `pnpm deploy:staging -- --skip-deploy --insecure` |
+| Done | P1 | STAGING-DATA-01: seed, backup/restore rehearsal و DB lifecycle شبیه prod | Platform | STAGING-PIPE-01 | staging از نظر data lifecycle شبیه production شود | staging dry-run |
+| Done | P2 | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist | Platform | همه آیتم های قبلی | release candidate برای production gate آماده باشد | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
 
 ### 4.2) قانون انتخاب کار بعدی
 

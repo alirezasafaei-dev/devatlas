@@ -1,4 +1,4 @@
-import { HttpClient } from './http/http-client';
+import { HttpClient } from "./http/http-client";
 
 export { HttpClient };
 
@@ -28,12 +28,12 @@ export interface ApiPaginatedResponse<T> {
   timestamp: string;
 }
 
-type AiContentType = 'guide' | 'tool';
-type Difficulty = 'beginner' | 'intermediate' | 'advanced';
-type ContentStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-type ToolTier = 'FREE' | 'FREEMIUM' | 'PRO' | 'ENTERPRISE';
-type ToolPrice = 'FREE' | 'PAID' | 'MIXED';
-type RelationType = 'RELATES_TO' | 'MENTIONS' | 'PREREQUISITE' | 'ALTERNATIVE';
+type AiContentType = "guide" | "tool";
+type Difficulty = "beginner" | "intermediate" | "advanced";
+type ContentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+type ToolTier = "FREE" | "FREEMIUM" | "PRO" | "ENTERPRISE";
+type ToolPrice = "FREE" | "PAID" | "MIXED";
+type RelationType = "RELATES_TO" | "MENTIONS" | "PREREQUISITE" | "ALTERNATIVE";
 
 interface GetAiSummaryParams {
   contentType: AiContentType;
@@ -63,7 +63,7 @@ interface SearchBody {
 
 interface SearchResultItem {
   id: string;
-  contentType: 'guide' | 'tool';
+  contentType: "guide" | "tool";
   title: string;
   description: string;
   category: string;
@@ -141,8 +141,8 @@ interface GuideListParams extends PaginationParams {
   difficulty?: Difficulty;
   status?: ContentStatus;
   search?: string;
-  sortBy?: 'createdAt' | 'readingTime' | 'title';
-  sortOrder?: 'asc' | 'desc';
+  sortBy?: "createdAt" | "readingTime" | "title";
+  sortOrder?: "asc" | "desc";
 }
 
 interface GuideListItem {
@@ -263,7 +263,7 @@ interface CreateContentRelationBody {
 interface RelatedContentItem {
   id: string;
   slug: string;
-  contentType: 'guide' | 'tool';
+  contentType: "guide" | "tool";
   title: string;
   description: string;
   category: { id: string; slug: string; name: string };
@@ -273,7 +273,9 @@ interface RelatedContentItem {
   url: string;
 }
 
-function toSearchParams(params: Record<string, string | number | boolean | undefined>) {
+function toSearchParams(
+  params: Record<string, string | number | boolean | undefined>,
+) {
   return new URLSearchParams(
     Object.entries(params)
       .filter(([, value]) => value !== undefined)
@@ -281,7 +283,10 @@ function toSearchParams(params: Record<string, string | number | boolean | undef
   );
 }
 
-function toPagedParams(params: PaginationParams, extras: Record<string, string | number | boolean | undefined> = {}) {
+function toPagedParams(
+  params: PaginationParams,
+  extras: Record<string, string | number | boolean | undefined> = {},
+) {
   return {
     ...extras,
     page: params.page,
@@ -289,56 +294,233 @@ function toPagedParams(params: PaginationParams, extras: Record<string, string |
   };
 }
 
+interface CreateGuideBody {
+  title: string;
+  slug: string;
+  description: string;
+  content: string;
+  difficulty: Difficulty;
+  readingTime: number;
+  categoryId: string;
+  tagIds?: string[];
+  status?: ContentStatus;
+}
+
+interface UpdateGuideBody {
+  title?: string;
+  slug?: string;
+  description?: string;
+  content?: string;
+  difficulty?: Difficulty;
+  readingTime?: number;
+  categoryId?: string;
+  tagIds?: string[];
+  status?: ContentStatus;
+}
+
 export class GuidesClient {
   constructor(private readonly http: HttpClient) {}
   list(params: GuideListParams = {}) {
-    const searchParams = toSearchParams({ skip: params.page && params.limit ? (params.page - 1) * params.limit : undefined, take: params.limit, difficulty: params.difficulty, status: params.status, categorySlug: params.categorySlug, tagSlug: params.tagSlug, search: params.search, sortBy: params.sortBy, order: params.sortOrder });
-    return this.http.request<ApiPaginatedResponse<GuideListItem>>(`/api/v1/guides?${searchParams.toString()}`);
+    const searchParams = toSearchParams({
+      skip:
+        params.page && params.limit
+          ? (params.page - 1) * params.limit
+          : undefined,
+      take: params.limit,
+      difficulty: params.difficulty,
+      status: params.status,
+      categorySlug: params.categorySlug,
+      tagSlug: params.tagSlug,
+      search: params.search,
+      sortBy: params.sortBy,
+      order: params.sortOrder,
+    });
+    return this.http.request<ApiPaginatedResponse<GuideListItem>>(
+      `/api/v1/guides?${searchParams.toString()}`,
+    );
   }
-  getBySlug(slug: string) { return this.http.request<ApiResponse<GuideDetail>>(`/api/v1/guides/${encodeURIComponent(slug)}`); }
-  getRelated(id: string) { return this.http.request<ApiResponse<RelatedContentItem[]>>(`/api/v1/guides/${encodeURIComponent(id)}/related`); }
+  getBySlug(slug: string) {
+    return this.http.request<ApiResponse<GuideDetail>>(
+      `/api/v1/guides/${encodeURIComponent(slug)}`,
+    );
+  }
+  getRelated(id: string) {
+    return this.http.request<ApiResponse<RelatedContentItem[]>>(
+      `/api/v1/guides/${encodeURIComponent(id)}/related`,
+    );
+  }
+  create(body: CreateGuideBody) {
+    return this.http.request<ApiResponse<GuideDetail>>("/api/v1/guides", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+  update(id: string, body: UpdateGuideBody) {
+    return this.http.request<ApiResponse<GuideDetail>>(
+      `/api/v1/guides/${encodeURIComponent(id)}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+    );
+  }
+  delete(id: string) {
+    return this.http.request<ApiResponse<void>>(
+      `/api/v1/guides/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
+  }
 }
 
 export class ToolsClient {
   constructor(private readonly http: HttpClient) {}
   list(params: ToolListParams = {}) {
-    const searchParams = toSearchParams(toPagedParams(params, { categorySlug: params.categorySlug, tagSlug: params.tagSlug, tier: params.tier, price: params.price }));
-    return this.http.request<ApiPaginatedResponse<ToolListItem>>(`/api/v1/tools?${searchParams.toString()}`);
+    const searchParams = toSearchParams(
+      toPagedParams(params, {
+        categorySlug: params.categorySlug,
+        tagSlug: params.tagSlug,
+        tier: params.tier,
+        price: params.price,
+      }),
+    );
+    return this.http.request<ApiPaginatedResponse<ToolListItem>>(
+      `/api/v1/tools?${searchParams.toString()}`,
+    );
   }
-  getBySlug(slug: string) { return this.http.request<ApiResponse<ToolDetail>>(`/api/v1/tools/${encodeURIComponent(slug)}`); }
-  getRelated(id: string) { return this.http.request<ApiResponse<RelatedContentItem[]>>(`/api/v1/tools/${encodeURIComponent(id)}/related`); }
-  create(body: CreateToolBody) { return this.http.request<ApiResponse<ToolDetail>>('/api/v1/tools', { method: 'POST', body: JSON.stringify(body) }); }
-  update(slug: string, body: UpdateToolBody) { return this.http.request<ApiResponse<ToolDetail>>(`/api/v1/tools/${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify(body) }); }
+  getBySlug(slug: string) {
+    return this.http.request<ApiResponse<ToolDetail>>(
+      `/api/v1/tools/${encodeURIComponent(slug)}`,
+    );
+  }
+  getRelated(id: string) {
+    return this.http.request<ApiResponse<RelatedContentItem[]>>(
+      `/api/v1/tools/${encodeURIComponent(id)}/related`,
+    );
+  }
+  create(body: CreateToolBody) {
+    return this.http.request<ApiResponse<ToolDetail>>("/api/v1/tools", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+  update(slug: string, body: UpdateToolBody) {
+    return this.http.request<ApiResponse<ToolDetail>>(
+      `/api/v1/tools/${encodeURIComponent(slug)}`,
+      { method: "PUT", body: JSON.stringify(body) },
+    );
+  }
+  delete(slug: string) {
+    return this.http.request<ApiResponse<void>>(
+      `/api/v1/tools/${encodeURIComponent(slug)}`,
+      { method: "DELETE" },
+    );
+  }
 }
 
 export class ContentRelationsClient {
   constructor(private readonly http: HttpClient) {}
-  create(body: CreateContentRelationBody) { return this.http.request<ApiResponse<ContentRelation>>('/api/v1/content-relations', { method: 'POST', body: JSON.stringify(body) }); }
+  create(body: CreateContentRelationBody) {
+    return this.http.request<ApiResponse<ContentRelation>>(
+      "/api/v1/content-relations",
+      { method: "POST", body: JSON.stringify(body) },
+    );
+  }
+  getGuideRelations(id: string) {
+    return this.http.request<ApiResponse<RelatedContentItem[]>>(
+      `/api/v1/guides/${encodeURIComponent(id)}/related`,
+    );
+  }
+  getToolRelations(id: string) {
+    return this.http.request<ApiResponse<RelatedContentItem[]>>(
+      `/api/v1/tools/${encodeURIComponent(id)}/related`,
+    );
+  }
 }
 
 export class AiClient {
   constructor(private readonly http: HttpClient) {}
-  getSummary(params: GetAiSummaryParams) { return this.http.request<ApiResponse<AiSummaryDetail>>(`/api/v1/ai/summaries/${encodeURIComponent(params.contentType)}/${encodeURIComponent(params.slug)}`); }
-  ask(body: AskAiBody) { return this.http.request<ApiResponse<AskAiResponse>>('/api/v1/ai/ask', { method: 'POST', body: JSON.stringify(body) }); }
+  getSummary(params: GetAiSummaryParams) {
+    return this.http.request<ApiResponse<AiSummaryDetail>>(
+      `/api/v1/ai/summaries/${encodeURIComponent(params.contentType)}/${encodeURIComponent(params.slug)}`,
+    );
+  }
+  ask(body: AskAiBody) {
+    return this.http.request<ApiResponse<AskAiResponse>>("/api/v1/ai/ask", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
 }
 
 export class SearchClient {
   constructor(private readonly http: HttpClient) {}
-  search(body: SearchBody) { return this.http.request<ApiResponse<SearchResponse>>('/api/v1/search', { method: 'POST', body: JSON.stringify(body) }); }
+  search(body: SearchBody) {
+    return this.http.request<ApiResponse<SearchResponse>>("/api/v1/search", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
 }
 
 export class CategoriesClient {
   constructor(private readonly http: HttpClient) {}
-  list(params: CategoryListParams = {}) { const searchParams = toSearchParams(toPagedParams(params)); return this.http.request<ApiPaginatedResponse<CategoryListItem>>(`/api/v1/categories?${searchParams.toString()}`); }
-  getBySlug(slug: string) { return this.http.request<ApiResponse<CategoryDetail>>(`/api/v1/categories/${encodeURIComponent(slug)}`); }
-  create(body: CreateCategoryBody) { return this.http.request<ApiResponse<CategoryDetail>>('/api/v1/categories', { method: 'POST', body: JSON.stringify(body) }); }
-  update(slug: string, body: UpdateCategoryBody) { return this.http.request<ApiResponse<CategoryDetail>>(`/api/v1/categories/${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify(body) }); }
+  list(params: CategoryListParams = {}) {
+    const searchParams = toSearchParams(toPagedParams(params));
+    return this.http.request<ApiPaginatedResponse<CategoryListItem>>(
+      `/api/v1/categories?${searchParams.toString()}`,
+    );
+  }
+  getBySlug(slug: string) {
+    return this.http.request<ApiResponse<CategoryDetail>>(
+      `/api/v1/categories/${encodeURIComponent(slug)}`,
+    );
+  }
+  create(body: CreateCategoryBody) {
+    return this.http.request<ApiResponse<CategoryDetail>>(
+      "/api/v1/categories",
+      { method: "POST", body: JSON.stringify(body) },
+    );
+  }
+  update(slug: string, body: UpdateCategoryBody) {
+    return this.http.request<ApiResponse<CategoryDetail>>(
+      `/api/v1/categories/${encodeURIComponent(slug)}`,
+      { method: "PUT", body: JSON.stringify(body) },
+    );
+  }
+  delete(slug: string) {
+    return this.http.request<ApiResponse<void>>(
+      `/api/v1/categories/${encodeURIComponent(slug)}`,
+      { method: "DELETE" },
+    );
+  }
 }
 
 export class TagsClient {
   constructor(private readonly http: HttpClient) {}
-  list(params: TagListParams = {}) { const searchParams = toSearchParams(toPagedParams(params)); return this.http.request<ApiPaginatedResponse<TagListItem>>(`/api/v1/tags?${searchParams.toString()}`); }
-  getBySlug(slug: string) { return this.http.request<ApiResponse<TagDetail>>(`/api/v1/tags/${encodeURIComponent(slug)}`); }
-  create(body: CreateTagBody) { return this.http.request<ApiResponse<TagDetail>>('/api/v1/tags', { method: 'POST', body: JSON.stringify(body) }); }
-  update(slug: string, body: UpdateTagBody) { return this.http.request<ApiResponse<TagDetail>>(`/api/v1/tags/${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify(body) }); }
+  list(params: TagListParams = {}) {
+    const searchParams = toSearchParams(toPagedParams(params));
+    return this.http.request<ApiPaginatedResponse<TagListItem>>(
+      `/api/v1/tags?${searchParams.toString()}`,
+    );
+  }
+  getBySlug(slug: string) {
+    return this.http.request<ApiResponse<TagDetail>>(
+      `/api/v1/tags/${encodeURIComponent(slug)}`,
+    );
+  }
+  create(body: CreateTagBody) {
+    return this.http.request<ApiResponse<TagDetail>>("/api/v1/tags", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  }
+  update(slug: string, body: UpdateTagBody) {
+    return this.http.request<ApiResponse<TagDetail>>(
+      `/api/v1/tags/${encodeURIComponent(slug)}`,
+      { method: "PUT", body: JSON.stringify(body) },
+    );
+  }
+  delete(slug: string) {
+    return this.http.request<ApiResponse<void>>(
+      `/api/v1/tags/${encodeURIComponent(slug)}`,
+      { method: "DELETE" },
+    );
+  }
 }

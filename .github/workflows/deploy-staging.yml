@@ -1,0 +1,168 @@
+name: Deploy Staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to deploy (default: HEAD)'
+        required: false
+        default: ''
+      skip-deploy:
+        description: 'Skip deploy, run smoke only'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  DEVATLAS_STAGING_HOST: ${{ secrets.STAGING_HOST }}
+  DEVATLAS_STAGING_USER: ${{ secrets.STAGING_USER }}
+  DEVATLAS_STAGING_KEY_PATH: /tmp/staging_key
+
+jobs:
+  preflight:
+    name: Preflight Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: devatlas
+          POSTGRES_PASSWORD: devatlas
+          POSTGRES_DB: devatlas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_BASE_URL: http://127.0.0.1:3001
+      DATABASE_URL: postgresql://devatlas:devatlas@127.0.0.1:5432/devatlas?schema=public
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:3001
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.11.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Full verification
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: preflight
+    if: ${{ !inputs.skip-deploy }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.11.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > /tmp/staging_key
+          chmod 600 /tmp/staging_key
+
+      - name: Deploy to staging
+        run: |
+          REF="${{ inputs.ref || github.sha }}"
+          pnpm deploy:staging \
+            --ref "$REF" \
+            --release-label "staging-${{ github.run_id }}" \
+            --smoke-query React \
+            --insecure
+
+      - name: Write deployment manifest
+        if: always()
+        run: |
+          mkdir -p tmp/staging-deploy
+          cat > tmp/staging-deploy/manifest.json << EOF
+          {
+            "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "status": "${{ job.status }}",
+            "ref": "${{ inputs.ref || github.sha }}",
+            "runId": "${{ github.run_id }}",
+            "actor": "${{ github.actor }}",
+            "repository": "${{ github.repository }}",
+            "branch": "${{ github.ref_name }}"
+          }
+          EOF
+
+      - name: Upload deployment manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-deploy-manifest
+          path: tmp/staging-deploy/manifest.json
+          retention-days: 30
+
+  smoke-only:
+    name: Smoke Tests Only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: preflight
+    if: ${{ inputs.skip-deploy }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.11.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.STAGING_SSH_KEY }}" > /tmp/staging_key
+          chmod 600 /tmp/staging_key
+
+      - name: Run smoke tests
+        run: |
+          pnpm deploy:staging \
+            --skip-deploy \
+            --insecure \
+            --smoke-query React
