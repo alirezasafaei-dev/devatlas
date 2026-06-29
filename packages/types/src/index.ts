@@ -1,15 +1,17 @@
-export type { ApiErrorResponse, ApiResult } from './api/error';
-export * from './api/category';
-export * from './api/guide';
-export * from './api/pagination';
-export * from './api/response';
-export * from './api/search';
-export * from './api/tag';
-export * from './api/tool';
-export type { CategoryListParams } from './api/category';
-export type { TagListParams } from './api/tag';
-export type { ToolListParams } from './api/tool';
-export type { GuideListParams } from './api/guide';
+import type { EntityType, RelationType } from "./content/enums";
+
+export type { ApiErrorResponse, ApiResult } from "./api/error";
+export * from "./api/category";
+export * from "./api/guide";
+export * from "./api/pagination";
+export * from "./api/response";
+export * from "./api/search";
+export * from "./api/tag";
+export * from "./api/tool";
+export type { CategoryListParams } from "./api/category";
+export type { TagListParams } from "./api/tag";
+export type { ToolListParams } from "./api/tool";
+export type { GuideListParams } from "./api/guide";
 export {
   ContentStatus,
   Difficulty,
@@ -18,17 +20,17 @@ export {
   ToolPrice,
   ToolStatus,
   ToolTier,
-} from './content/enums';
-export type { Category } from './content/category';
-export type { Guide, GuideSummary, GuideWithRelations } from './content/guide';
-export type { ContentRelation } from './content/relation';
-export type { SearchResultItem } from './content/search';
-export type { Tag } from './content/tag';
-export type { Tool, ToolSummary, ToolWithRelations } from './content/tool';
-export * from './database';
-export * from './validation';
+} from "./content/enums";
+export type { Category } from "./content/category";
+export type { Guide, GuideSummary, GuideWithRelations } from "./content/guide";
+export type { ContentRelation } from "./content/relation";
+export type { SearchResultItem } from "./content/search";
+export type { Tag } from "./content/tag";
+export type { Tool, ToolSummary, ToolWithRelations } from "./content/tool";
+export * from "./database";
+export * from "./validation";
 
-export type AiContentType = 'guide' | 'tool';
+export type AiContentType = "guide" | "tool";
 
 export interface AiSummary {
   id: string;
@@ -71,18 +73,18 @@ export type AskAiResponse = AiAnswer;
 export type AiSummaryDetail = AiSummary;
 
 export interface CreateContentRelationBody {
-  sourceType: import('./content/enums').EntityType;
+  sourceType: EntityType;
   sourceId: string;
-  targetType: import('./content/enums').EntityType;
+  targetType: EntityType;
   targetId: string;
-  relationType: import('./content/enums').RelationType;
+  relationType: RelationType;
   weight?: number;
 }
 
 export interface RelatedContentItem {
   id: string;
   slug: string;
-  contentType: 'guide' | 'tool';
+  contentType: "guide" | "tool";
   title: string;
   description: string;
   category: {
@@ -95,7 +97,7 @@ export interface RelatedContentItem {
     slug: string;
     name: string;
   }>;
-  relationType: import('./content/enums').RelationType;
+  relationType: RelationType;
   weight: number | null;
   url: string;
 }
