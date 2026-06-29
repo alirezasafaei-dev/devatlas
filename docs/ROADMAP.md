@@ -367,3 +367,4 @@ pnpm health
 - اگر task جدید به این roadmap اضافه شد، باید در یکی از phaseهای بالا جا بگیرد؛ backlog پراکنده ممنوع است.
 - وضعیت هر آیتم باید با شواهد کد، اسکریپت یا محیط اجرا به روز شود؛ نه بر اساس برداشت کلی.
 - این فایل باید کوتاه، اجرایی و production-facing بماند.
+|| Blocked | P2 | CUTOVER-02: controlled production release | Platform | CUTOVER-01 | استقرار production با حداقل ریسک و حداکثر قابلیت بازگشت | VPS و staging accessibility required |
