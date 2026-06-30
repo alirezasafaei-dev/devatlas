@@ -1,0 +1,62 @@
+# Prometheus Configuration for DevAtlas
+# Place this file in your Prometheus server configuration directory
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'devatlas-monitor'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            # - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  # - "alert_rules.yml"
+
+# Scrape configurations
+scrape_configs:
+  # DevAtlas API metrics
+  - job_name: 'devatlas-api'
+    scrape_interval: 15s
+    metrics_path: '/api/v1/health/metrics'
+    static_configs:
+      - targets:
+          - 'localhost:3001'  # Change to production API URL
+        labels:
+          service: 'devatlas-api'
+          environment: 'production'
+
+  # DevAtlas Web metrics (if available)
+  - job_name: 'devatlas-web'
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 'localhost:3000'  # Change to production web URL
+        labels:
+          service: 'devatlas-web'
+          environment: 'production'
+
+  # PostgreSQL metrics (requires postgres_exporter)
+  - job_name: 'postgres'
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 'localhost:9187'  # PostgreSQL exporter
+        labels:
+          service: 'postgres'
+          environment: 'production'
+
+  # Node exporter metrics (optional, for server monitoring)
+  - job_name: 'node'
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 'localhost:9100'  # Node exporter
+        labels:
+          service: 'node'
+          environment: 'production'

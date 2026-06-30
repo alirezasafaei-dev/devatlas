@@ -1,0 +1,162 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to deploy (default: HEAD)'
+        required: false
+        default: ''
+      confirm:
+        description: 'Type "yes" to confirm production deployment'
+        required: true
+        type: string
+
+env:
+  DEVATLAS_PRODUCTION_HOST: ${{ secrets.PRODUCTION_HOST }}
+  DEVATLAS_PRODUCTION_USER: ${{ secrets.PRODUCTION_USER }}
+  DEVATLAS_PRODUCTION_KEY_PATH: /tmp/production_key
+
+jobs:
+  preflight:
+    name: Preflight Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: devatlas
+          POSTGRES_PASSWORD: devatlas
+          POSTGRES_DB: devatlas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_BASE_URL: http://127.0.0.1:3001
+      DATABASE_URL: postgresql://devatlas:devatlas@127.0.0.1:5432/devatlas?schema=public
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:3001
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.11.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Full verification
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+      - name: Security audit
+        run: pnpm audit --audit-level=high
+        continue-on-error: true
+
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: preflight
+    environment:
+      name: production
+      url: https://${{ secrets.PRODUCTION_DOMAIN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.11.0'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Confirm deployment
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "${{ inputs.confirm }}" != "yes" ]; then
+            echo "Deployment confirmation failed. Please type 'yes' to confirm."
+            exit 1
+          fi
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PRODUCTION_SSH_KEY }}" > /tmp/production_key
+          chmod 600 /tmp/production_key
+
+      - name: Deploy to production
+        run: |
+          REF="${{ inputs.ref || github.sha }}"
+          export PRODUCTION_HOST="${{ secrets.PRODUCTION_HOST }}"
+          export PRODUCTION_USER="${{ secrets.PRODUCTION_USER }}"
+          export PRODUCTION_KEY="/tmp/production_key"
+          export SMOKE_URL="https://${{ secrets.PRODUCTION_API_DOMAIN }}"
+          export WEB_URL="https://${{ secrets.PRODUCTION_DOMAIN }}"
+          
+          ./scripts/deploy/production-deploy.sh
+
+      - name: Post-deployment smoke tests
+        run: |
+          export DEVATLAS_SMOKE_BASE_URL="https://${{ secrets.PRODUCTION_API_DOMAIN }}"
+          pnpm search:smoke -- --api "${{ secrets.PRODUCTION_API_DOMAIN }}" --query "React"
+
+      - name: Write deployment manifest
+        if: always()
+        run: |
+          mkdir -p tmp/production-deploy
+          cat > tmp/production-deploy/manifest.json << EOF
+          {
+            "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "status": "${{ job.status }}",
+            "ref": "${{ inputs.ref || github.sha }}",
+            "runId": "${{ github.run_id }}",
+            "actor": "${{ github.actor }}",
+            "repository": "${{ github.repository }}",
+            "branch": "${{ github.ref_name }}",
+            "environment": "production"
+          }
+          EOF
+
+      - name: Upload deployment manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-deploy-manifest
+          path: tmp/production-deploy/manifest.json
+          retention-days: 90
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          echo "Production deployment failed!"
+          # Add Slack/Email notification here

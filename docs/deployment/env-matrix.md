@@ -1,6 +1,6 @@
 # Environment Matrix
 
-آخرین بازبینی: 2026-04-27
+آخرین بازبینی: 2026-06-30
 
 این فایل contract نسخه شده برای envهای ضروری DevAtlas است. هر startup باید با همین کلیدها قابل بالا آمدن باشد و نبودن کلیدهای required باید به fail-fast ختم شود.
 
@@ -21,3 +21,17 @@
 - API در `ConfigModule` با `envSchema` روی `APP_BASE_URL` و `DATABASE_URL` fail-fast می کند.
 - Web در `apps/web/lib/env.ts` روی `NEXT_PUBLIC_SITE_URL` و `NEXT_PUBLIC_API_BASE_URL` fail-fast می کند.
 - تغییر هر env جدید باید همزمان در `.env.example`، app-local template، و این matrix ثبت شود.
+
+## Environment Templates
+
+- `.env.example` - Local development template
+- `.env.staging.example` - Staging environment template  
+- `.env.production.example` - Production environment template
+- `infra/docker/.env.example` - Docker Compose template
+
+## Additional Rate Limiting Variables
+
+|| Variable | App | Local | Staging | Production | Notes |
+|| --- | --- | --- | --- | --- | --- |
+|| `RATE_LIMIT_TTL` | API | `60` | `60` | `60` | Rate limiting window in seconds |
+|| `RATE_LIMIT_LIMIT` | API | `100` | `200` | `100` | Max requests per window |

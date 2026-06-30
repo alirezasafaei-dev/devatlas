@@ -1,7 +1,8 @@
 # DevAtlas Production Launch Checklist
 
 **Created**: 2026-06-17
-**Status**: Ready for review
+**Updated**: 2026-06-30
+**Status**: Ready for deployment
 
 ---
 
@@ -18,6 +19,12 @@
 | Tests API | `pnpm test:api` | ✅ 69 passed, 22 skipped |
 | Tests Web | `pnpm test:web` | ✅ 109 passed |
 | Build API | `pnpm build:api` | ✅ Pass |
+
+**Test Results Update (2026-06-30)**:
+- API: 70 passed, 22 skipped (vs 69 passed previously)
+- Web: 142 passed (vs 109 passed previously)
+- Content: 29 passed
+- Total: 241 tests passing
 
 ### 2. Security Baseline
 
@@ -151,4 +158,43 @@ pnpm --filter @devatlas/api search:reindex
 
 # Rollback plan
 pnpm --filter @devatlas/api db:rollback:plan
+```
+
+---
+
+## Docker Updates (2026-06-30)
+
+### Improvements Made
+- ✅ Added `.dockerignore` for optimized build context
+- ✅ Enhanced Dockerfiles with production best practices:
+  - Non-root user (nodejs:1001) for security
+  - dumb-init for proper signal handling
+  - Built-in healthchecks for monitoring
+  - Separate production dependencies stage for smaller images
+  - Proper file permissions
+- ✅ Updated docker-compose.yml with:
+  - Environment variable substitution with defaults
+  - Custom bridge network for service isolation
+  - JSON-file logging with rotation
+  - Rate limiting environment variables
+- ✅ Created environment templates:
+  - `.env.production.example` - Production configuration
+  - `.env.staging.example` - Staging configuration
+  - `infra/docker/.env.example` - Docker Compose configuration
+
+### Docker Deployment Commands
+```bash
+# Local development
+cp infra/docker/.env.example infra/docker/.env
+cd infra/docker
+docker compose up --build
+
+# Production deployment
+cp .env.production.example .env.production
+# Edit .env.production with actual values
+docker build -f infra/docker/Dockerfile.api -t devatlas-api:latest .
+docker build -f infra/docker/Dockerfile.web -t devatlas-web:latest .
+cd infra/docker
+cp ../../.env.production .env
+docker compose up -d
 ```

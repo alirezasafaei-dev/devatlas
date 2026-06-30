@@ -15,6 +15,39 @@
 
 تمام checks خروجی می‌گیرند و در صورت non-2xx/expectation failure fail می‌شوند.
 
+## Docker Deployment (Updated 2026-06-30)
+
+### Local Docker Development
+```bash
+# Copy env template
+cp infra/docker/.env.example infra/docker/.env
+
+# Build and start services
+cd infra/docker
+docker compose up --build
+
+# Check health
+docker compose ps
+curl http://localhost:3001/api/v1/health/live
+curl http://localhost:3000
+```
+
+### Production Docker Deployment
+```bash
+# Set production environment
+cp .env.production.example .env.production
+# Edit .env.production with actual values
+
+# Build production images
+docker build -f infra/docker/Dockerfile.api -t devatlas-api:latest .
+docker build -f infra/docker/Dockerfile.web -t devatlas-web:latest .
+
+# Deploy with docker-compose
+cd infra/docker
+cp ../../.env.production .env
+docker compose -f docker-compose.yml up -d
+```
+
 ## 1) Release Flow
 
 1. **prepare release**

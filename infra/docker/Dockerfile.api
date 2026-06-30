@@ -2,11 +2,14 @@ FROM node:20.11.0-alpine AS base
 RUN corepack enable
 WORKDIR /app
 
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
 FROM base AS deps
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json tsconfig.base.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY packages/types/package.json packages/types/package.json
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --prod=false
 
 FROM deps AS build
 COPY apps/api apps/api
@@ -14,16 +17,40 @@ COPY packages/types packages/types
 RUN pnpm --filter @devatlas/types build
 RUN pnpm --filter @devatlas/api build
 
+# Production dependencies stage
+FROM base AS prod-deps
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json tsconfig.base.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY packages/types/package.json packages/types/package.json
+RUN pnpm install --frozen-lockfile --prod
+
 FROM base AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+
+# Copy production dependencies
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
+
+# Copy built artifacts
 COPY --from=build /app/packages/types/dist ./packages/types/dist
 COPY --from=build /app/apps/api/dist ./apps/api/dist
 COPY --from=build /app/apps/api/package.json ./apps/api/package.json
 COPY --from=build /app/packages/types/package.json ./packages/types/package.json
 COPY --from=build /app/apps/api/drizzle ./apps/api/drizzle
+
+# Set permissions
+RUN chown -R nodejs:nodejs /app
+USER nodejs
+
 WORKDIR /app/apps/api
 EXPOSE 3001
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:3001/api/v1/health/live', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+
+ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "dist/main.js"]
