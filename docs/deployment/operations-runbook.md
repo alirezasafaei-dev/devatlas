@@ -4,7 +4,7 @@
 
 ## Canonical Environment and Checks
 
-- API smoke base: `https://staging.alirezasafeidev.ir` (در صورت self-signed، از `--insecure` استفاده شود)
+- API smoke base: `https://api.staging.devatlas.ir` (در صورت self-signed، از `--insecure` استفاده شود)
 - Canonical endpointهای عملیات:
   - `GET /api/v1/health/live`
   - `GET /api/v1/health/ready`
@@ -73,9 +73,9 @@ docker compose -f docker-compose.yml up -d
 4. **post-release smoke contract**
    - اجرای دستی مجدد smoke روی public API:
    ```bash
-   pnpm search:smoke -- --api https://staging.alirezasafeidev.ir --query React --insecure
+   pnpm search:smoke -- --api https://api.staging.devatlas.ir --query React --insecure
    ```
-   - اگر دیتابیس یا search لازم است: `pnpm search:smoke -- --api https://staging.alirezasafeidev.ir --ingest-pipeline --content-dir <path> --insecure --require-positive`
+   - اگر دیتابیس یا search لازم است: `pnpm search:smoke -- --api https://api.staging.devatlas.ir --ingest-pipeline --content-dir <path> --insecure --require-positive`
 
 ## 2) Migration Flow
 
@@ -109,7 +109,7 @@ Migration از مسیر canonical زیر انجام می‌شود:
 
 - اجرای rehearsal داده staging (seed + backup/restore + smoke + rollback-plan):
   ```bash
-  pnpm staging:data -- --api https://staging.alirezasafeidev.ir --content-dir <path> --smoke-query React --require-positive --insecure
+  pnpm staging:data -- --api https://api.staging.devatlas.ir --content-dir <path> --smoke-query React --require-positive --insecure
   ```
 - رفتار پیش‌فرض:
   - دستورهای backup/restore در dry-run اجرا می‌شوند و تغییر واقعی DB انجام نمی‌دهند.
@@ -157,7 +157,7 @@ pnpm staging:readiness -- --sync-remote --insecure --smoke-query React --content
    - `/api/v1/health/live` یا `/api/v1/health/ready` fail شدن > immediate incident.
    - spike شدید error/restart در `search` یا `ai` endpoints و `metrics` غیرعادی.
    - برای تشخیص برون‌سروری:
-     - `pnpm ops:alerts -- --api https://staging.alirezasafeidev.ir --fail-on warn`
+     - `pnpm ops:alerts -- --api https://api.staging.devatlas.ir --fail-on warn`
 2. **containment**
    - `pnpm deploy:staging -- --skip-deploy --insecure --smoke-query React` اجرا کنید تا صحت پایه سریع بررسی شود.
    - برای regression DB-مرتبط: `pnpm --filter @devatlas/api db:check`.

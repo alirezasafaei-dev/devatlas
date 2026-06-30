@@ -88,9 +88,10 @@
 ## Launch Checklist
 
 ### DNS & SSL
-- [ ] Production domain configured
-- [ ] SSL certificate valid and auto-renewing
-- [ ] DNS records pointing to production servers
+- [ ] Production domain: `devatlas.ir`
+- [ ] API domain: `api.devatlas.ir`
+- [ ] SSL certificate valid and auto-renewing (Let's Encrypt recommended)
+- [ ] DNS records: A record for `devatlas.ir` and `api.devatlas.ir` pointing to VPS IP
 
 ### Environment Variables
 - [ ] `DATABASE_URL` set to production DB

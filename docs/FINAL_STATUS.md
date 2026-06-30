@@ -105,7 +105,7 @@ pnpm health            # ✅ ALL SYSTEMS HEALTHY
 ### 1. Infrastructure Access (CRITICAL)
 - **Issue**: Staging server not accessible (SSL_ERROR_SYSCALL)
 - **Impact**: Cannot verify staging deployment or perform smoke tests
-- **Required**: Resolve SSL/connectivity to staging.alirezasafeidev.ir
+- **Required**: Resolve SSL/connectivity to staging.devatlas.ir
 
 ### 2. VPS Configuration (CRITICAL)
 - **Issue**: No VPS host/credentials configured
@@ -118,9 +118,9 @@ pnpm health            # ✅ ALL SYSTEMS HEALTHY
 - **Required**: Set GITHUB_TOKEN or GH_TOKEN in environment
 
 ### 4. DNS/SSL Configuration (HIGH)
-- **Issue**: Production domain and SSL not configured
+- **Issue**: Production domain `devatlas.ir` and SSL not configured
 - **Impact**: Production deployment not accessible
-- **Required**: Configure DNS records and SSL certificates
+- **Required**: Configure DNS records for `devatlas.ir` and `api.devatlas.ir`, and SSL certificates
 
 ---
 

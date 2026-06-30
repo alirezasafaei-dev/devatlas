@@ -41,7 +41,7 @@ function buildDeployArgs() {
   const deployArgs = ['deploy:staging', '--'];
   const releaseLabel = getArg('release-label', 'staging-readiness');
   const smokeQuery = getArg('smoke-query', 'React');
-  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://staging.alirezasafeidev.ir');
+  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://api.staging.devatlas.ir');
 
   deployArgs.push('--smoke-query', smokeQuery);
   deployArgs.push('--smoke-url', apiBaseUrl);
@@ -82,7 +82,7 @@ function buildDeployArgs() {
 
 function buildDataArgs() {
   const dataArgs = ['staging:data', '--'];
-  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://staging.alirezasafeidev.ir');
+  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://api.staging.devatlas.ir');
   const smokeQuery = getArg('smoke-query', 'React');
   const contentDir = getArg('content-dir', process.env.CONTENT_DIR ?? './packages/content/src/__tests__/fixtures');
   const backupFile = getArg('backup-file');
@@ -146,7 +146,7 @@ function main() {
   const shortCommit = runGit(['rev-parse', '--short', 'HEAD']);
   const longCommit = runGit(['rev-parse', 'HEAD']);
   const commitMessage = runGit(['log', '-1', '--pretty=format:%s', longCommit]);
-  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://staging.alirezasafeidev.ir');
+  const apiBaseUrl = getArg('api', process.env.DEVATLAS_SMOKE_BASE_URL ?? 'https://api.staging.devatlas.ir');
   const smokeQuery = getArg('smoke-query', 'React');
   const skipData = hasFlag('skip-data-rehearsal');
   const executeBackupRestore = hasFlag('execute-backup-restore');

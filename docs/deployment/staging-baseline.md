@@ -17,7 +17,7 @@ Current staging ports:
 
 Current public URL:
 
-- `https://staging.alirezasafeidev.ir`
+- `https://staging.devatlas.ir`
 
 ## Deploy Flow
 
@@ -67,7 +67,7 @@ Full runbook for release/migration/rollback/incident is in:
 
 - `docs/deployment/operations-runbook.md`
 
-Staging currently uses a temporary self-signed certificate for `staging.alirezasafeidev.ir`.
+Staging currently uses a temporary self-signed certificate for `staging.devatlas.ir`.
 
 - Browser and CLI reachability are working.
 - Public trusted TLS still depends on successful ACME validation or DNS-01 access.

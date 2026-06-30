@@ -15,8 +15,8 @@ PRODUCTION_HOST="${PRODUCTION_HOST:-}"
 PRODUCTION_USER="${PRODUCTION_USER:-deploy}"
 PRODUCTION_KEY="${PRODUCTION_KEY:-$HOME/.ssh/id_ed25519}"
 REMOTE_SCRIPT="/var/www/devatlas/shared/scripts/deploy-production.sh"
-SMOKE_URL="${SMOKE_URL:-https://api.yourdomain.com}"
-WEB_URL="${WEB_URL:-https://yourdomain.com}"
+SMOKE_URL="${SMOKE_URL:-https://api.devatlas.ir}"
+WEB_URL="${WEB_URL:-https://devatlas.ir}"
 
 # Safety checks
 echo "🔒 Production Deployment Safety Checks"

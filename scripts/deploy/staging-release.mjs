@@ -49,7 +49,7 @@ const remoteScript = getArg(
 const targetRef = getArg('ref', process.env['DEVATLAS_TARGET_REF'] ?? '');
 const smokeUrl = getArg(
   'smoke-url',
-  process.env['DEVATLAS_SMOKE_BASE_URL'] ?? 'https://staging.alirezasafeidev.ir',
+  process.env['DEVATLAS_SMOKE_BASE_URL'] ?? 'https://api.staging.devatlas.ir',
 );
 const syncRemote = hasFlag('sync-remote') ? '1' : process.env['DEVATLAS_SYNC_REMOTE'] ?? '0';
 const skipDeploy = hasFlag('skip-deploy');

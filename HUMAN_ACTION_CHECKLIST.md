@@ -10,14 +10,14 @@
 ## 🔴 CRITICAL BLOCKERS (Must Complete First)
 
 ### 1. Staging Server Access
-- [ ] **Resolve SSL/connectivity issues** with staging.alirezasafeidev.ir
-  - Current error: `SSL_ERROR_SYSCALL in connection to staging.alirezasafeidev.ir:443`
-  - Test: `curl -k https://staging.alirezasafeidev.ir/api/v1/health/live`
+- [ ] **Resolve SSL/connectivity issues** with staging.devatlas.ir
+  - Current error: `SSL_ERROR_SYSCALL in connection to staging.devatlas.ir:443`
+  - Test: `curl -k https://staging.devatlas.ir/api/v1/health/live`
   - Troubleshoot:
     - Check if staging server is running
     - Verify SSL certificate validity
     - Check firewall/network rules
-    - Verify DNS resolution for staging.alirezasafeidev.ir
+    - Verify DNS resolution for staging.devatlas.ir
 
 ### 2. VPS Configuration
 - [ ] **Configure VPS access credentials** in environment
@@ -172,7 +172,7 @@
 ### Staging Verification (Once Accessible)
 - [ ] Run: `pnpm staging:readiness -- --sync-remote --insecure --smoke-query React`
 - [ ] Run: `pnpm deploy:staging -- --sync-remote --smoke-query React`
-- [ ] Test staging search: `pnpm search:smoke -- --api https://staging.alirezasafeidev.ir --query React --insecure`
+- [ ] Test staging search: `pnpm search:smoke -- --api https://staging.devatlas.ir --query React --insecure`
 - [ ] Verify staging health endpoints
 - [ ] Test staging data rehearsal
 

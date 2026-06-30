@@ -76,7 +76,7 @@ function runSmoke(apiBaseUrl, smokeQuery, insecure) {
 
 function main() {
   const databaseUrl = requireDatabaseUrl();
-  const apiBaseUrl = getArg('api', process.env.API_BASE_URL ?? 'https://staging.alirezasafeidev.ir');
+  const apiBaseUrl = getArg('api', process.env.API_BASE_URL ?? 'https://api.staging.devatlas.ir');
   const smokeQuery = getArg('smoke-query', 'React');
   const contentDir = getArg(
     'content-dir',

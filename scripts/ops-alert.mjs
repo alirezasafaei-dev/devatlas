@@ -11,7 +11,7 @@ function getArg(name, fallback = undefined) {
   return args[index + 1];
 }
 
-const apiBaseUrl = getArg('api', process.env.OBS_API_URL ?? 'https://staging.alirezasafeidev.ir');
+const apiBaseUrl = getArg('api', process.env.OBS_API_URL ?? 'https://api.staging.devatlas.ir');
 const failOn = getArg('fail-on', process.env.OBS_FAIL_ON ?? 'critical');
 const asJson = args.includes('--json');
 const timeoutMs = Number(getArg('timeout-ms', '10000'));

@@ -58,7 +58,7 @@ CONTENT_DIR=./packages/content/src/__tests__/fixtures pnpm search:smoke -- --api
 pnpm ingest:smoke -- --api http://127.0.0.1:3001
 
 # staging data rehearsal (backup/restore is dry-run by default)
-pnpm staging:data -- --api https://staging.alirezasafeidev.ir --content-dir ./packages/content/src/__tests__/fixtures
+pnpm staging:data -- --api https://staging.devatlas.ir --content-dir ./packages/content/src/__tests__/fixtures
 
 # full staging readiness drill (deploy + data rehearsal)
 pnpm staging:readiness -- --sync-remote --smoke-query React --content-dir ./packages/content/src/__tests__/fixtures
@@ -77,7 +77,7 @@ Deployment flags:
 
 `staging:data` flags:
 
-- `--api <url>`: API base URL for smoke checks (default `https://staging.alirezasafeidev.ir`)
+- `--api <url>`: API base URL for smoke checks (default `https://staging.devatlas.ir`)
 - `--content-dir <path>`: content directory for canonical `db:seed` (default `CONTENT_DIR` or `./packages/content/src/__tests__/fixtures`)
 - `--backup-file <path>`: override backup file path (default `./tmp/devatlas-staging-data-<timestamp>.sql`)
 - `--execute-backup-restore`: run real backup/restore instead of dry-run for those two steps
@@ -134,17 +134,17 @@ Observability checks:
 
 ```bash
 # external poller for staging API health alerts
-pnpm ops:alerts -- --api https://staging.alirezasafeidev.ir
+pnpm ops:alerts -- --api https://staging.devatlas.ir
 ```
 
 ```bash
 # machine-readable output (for CI/crons)
-pnpm ops:alerts -- --api https://staging.alirezasafeidev.ir --fail-on warn --json
+pnpm ops:alerts -- --api https://staging.devatlas.ir --fail-on warn --json
 ```
 
 Flags:
 
-- `--api <url>`: API base URL (default `https://staging.alirezasafeidev.ir` or `OBS_API_URL`)
+- `--api <url>`: API base URL (default `https://staging.devatlas.ir` or `OBS_API_URL`)
 - `--fail-on <critical|warn|none>`: fail condition (default `critical`)
 - `--timeout-ms <ms>`: request timeout for `/api/v1/health` (default `10000`)
 - `--json`: machine-readable output for alert pipelines

@@ -233,8 +233,8 @@ The DevAtlas platform is **production-ready** with all development, testing, sec
 export PRODUCTION_HOST=your-vps-host
 export PRODUCTION_USER=deploy
 export PRODUCTION_KEY=~/.ssh/your-key
-export PRODUCTION_DOMAIN=yourdomain.com
-export PRODUCTION_API_DOMAIN=api.yourdomain.com
+export PRODUCTION_DOMAIN=devatlas.ir
+export PRODUCTION_API_DOMAIN=api.devatlas.ir
 ```
 
 #### 2. Configure Production Environment
@@ -286,15 +286,15 @@ cat infra/monitoring/README.md
 ### Immediate Checks (After Deployment)
 ```bash
 # Health checks
-curl https://yourdomain.com/api/v1/health/live
-curl https://yourdomain.com/api/v1/health/ready
-curl https://yourdomain.com
+curl https://devatlas.ir/api/v1/health/live
+curl https://devatlas.ir/api/v1/health/ready
+curl https://devatlas.ir
 
 # Smoke test
-pnpm search:smoke -- --api https://api.yourdomain.com --query "React"
+pnpm search:smoke -- --api https://api.devatlas.ir --query "React"
 
 # Metrics check
-curl https://yourdomain.com/api/v1/health/metrics
+curl https://devatlas.ir/api/v1/health/metrics
 ```
 
 ### Ongoing Monitoring
