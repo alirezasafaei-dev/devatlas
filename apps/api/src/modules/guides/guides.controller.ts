@@ -1,11 +1,21 @@
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from "@nestjs/common";
 
-import type { CreateGuideDto } from './dto/create-guide.dto';
-import type { GuideQueryDto } from './dto/guide-query.dto';
-import type { UpdateGuideDto } from './dto/update-guide.dto';
-import { GuidesService } from './guides.service';
+import type { CreateGuideDto } from "./dto/create-guide.dto";
+import type { GuideQueryDto } from "./dto/guide-query.dto";
+import type { UpdateGuideDto } from "./dto/update-guide.dto";
+import { GuidesService } from "./guides.service";
 
-@Controller('guides')
+@Controller("guides")
 export class GuidesController {
   constructor(@Inject(GuidesService) private readonly service: GuidesService) {}
 
@@ -14,8 +24,8 @@ export class GuidesController {
     return this.service.findAll(query);
   }
 
-  @Get(':slug')
-  findBySlug(@Param('slug') slug: string) {
+  @Get(":slug")
+  findBySlug(@Param("slug") slug: string) {
     return this.service.findBySlug(slug);
   }
 
@@ -24,13 +34,13 @@ export class GuidesController {
     return this.service.create(dto);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateGuideDto) {
+  @Patch(":id")
+  update(@Param("id") id: string, @Body() dto: UpdateGuideDto) {
     return this.service.update(id, dto);
   }
 
-  @Delete(':id')
-  delete(@Param('id') id: string) {
+  @Delete(":id")
+  delete(@Param("id") id: string) {
     return this.service.delete(id);
   }
 }

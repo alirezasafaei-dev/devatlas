@@ -1,11 +1,21 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+} from "@nestjs/common";
 
-import type { CreateTagDto } from './dto/create-tag.dto';
-import type { TagQueryDto } from './dto/tag-query.dto';
-import type { UpdateTagDto } from './dto/update-tag.dto';
-import { TagsService } from './tags.service';
+import type { CreateTagDto } from "./dto/create-tag.dto";
+import type { TagQueryDto } from "./dto/tag-query.dto";
+import type { UpdateTagDto } from "./dto/update-tag.dto";
+import { TagsService } from "./tags.service";
 
-@Controller('tags')
+@Controller("tags")
 export class TagsController {
   constructor(@Inject(TagsService) private readonly service: TagsService) {}
 
@@ -14,8 +24,8 @@ export class TagsController {
     return this.service.list(query);
   }
 
-  @Get(':slug')
-  async get(@Param('slug') slug: string) {
+  @Get(":slug")
+  async get(@Param("slug") slug: string) {
     return this.service.get(slug);
   }
 
@@ -24,13 +34,13 @@ export class TagsController {
     return this.service.create(dto);
   }
 
-  @Put(':slug')
-  async update(@Param('slug') slug: string, @Body() dto: UpdateTagDto) {
+  @Put(":slug")
+  async update(@Param("slug") slug: string, @Body() dto: UpdateTagDto) {
     return this.service.update(slug, dto);
   }
 
-  @Delete(':slug')
-  async remove(@Param('slug') slug: string) {
+  @Delete(":slug")
+  async remove(@Param("slug") slug: string) {
     return this.service.delete(slug);
   }
 }
