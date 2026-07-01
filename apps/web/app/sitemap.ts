@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
+import { getCategories } from "../features/categories/api/get-categories";
 import { getGuides } from "../features/guides/api/get-guides";
+import { getTags } from "../features/tags/api/get-tags";
 import { getTools } from "../features/tools/api/get-tools";
 import { webEnv } from "../lib/env";
 
@@ -12,11 +14,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/guides`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/tools`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/categories`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/tags`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.5 },
     { url: `${base}/search`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
   ];
 
   let guidePages: MetadataRoute.Sitemap = [];
   let toolPages: MetadataRoute.Sitemap = [];
+  let categoryPages: MetadataRoute.Sitemap = [];
+  let tagPages: MetadataRoute.Sitemap = [];
 
   try {
     const guides = await getGuides({ page: 1, limit: 100 });
@@ -42,5 +47,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ignore
   }
 
-  return [...staticPages, ...guidePages, ...toolPages];
+  try {
+    const categories = await getCategories({ page: 1, limit: 50 });
+    categoryPages = categories.data.map((cat) => ({
+      url: `${base}/categories/${cat.slug}`,
+      lastModified: new Date(cat.updatedAt || cat.createdAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    }));
+  } catch {
+    // ignore
+  }
+
+  try {
+    const tags = await getTags({ page: 1, limit: 100 });
+    tagPages = tags.data.map((tag) => ({
+      url: `${base}/tags/${tag.slug}`,
+      lastModified: new Date(tag.updatedAt || tag.createdAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    }));
+  } catch {
+    // ignore
+  }
+
+  return [...staticPages, ...guidePages, ...toolPages, ...categoryPages, ...tagPages];
 }

@@ -26,7 +26,7 @@ const mockCategories: CategoryListItem[] = [
 describe("CategoriesList", () => {
   it("renders empty state when no categories", () => {
     render(<CategoriesList categories={[]} />);
-    expect(screen.getByText("No categories found.")).toBeInTheDocument();
+    expect(screen.getByText("No categories found")).toBeInTheDocument();
   });
 
   it("renders category cards when categories provided", () => {
@@ -37,6 +37,6 @@ describe("CategoriesList", () => {
 
   it("does not render empty state when categories exist", () => {
     render(<CategoriesList categories={mockCategories} />);
-    expect(screen.queryByText("No categories found.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No categories found")).not.toBeInTheDocument();
   });
 });

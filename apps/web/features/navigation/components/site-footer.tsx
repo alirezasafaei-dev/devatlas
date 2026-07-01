@@ -8,13 +8,15 @@ const footerLinks = [
       { href: "/guides", label: "Guides" },
       { href: "/tools", label: "Tools" },
       { href: "/categories", label: "Categories" },
+      { href: "/tags", label: "Tags" },
     ],
   },
   {
     title: "Platform",
     links: [
       { href: "/search", label: "Search" },
-      { href: "/api/v1/health/ready", label: "API Status" },
+      { href: "https://api.devatlas.ir/api/v1/health/ready", label: "API Status" },
+      { href: "https://api.devatlas.ir", label: "API Docs" },
     ],
   },
 ];
