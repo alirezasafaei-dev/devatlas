@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
-import type { ConfigService } from "@nestjs/config";
+import { ConfigService } from "@nestjs/config"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS DI needs runtime class for constructor injection
 import type { Request } from "express";
 
 @Injectable()
