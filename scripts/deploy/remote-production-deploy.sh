@@ -88,6 +88,20 @@ success "Dependencies installed"
 # Build
 log "Building applications..."
 pnpm build
+
+# Copy static assets for Next.js standalone mode
+log "Copying static assets to standalone..."
+WEB_DIR="$REPO_DIR/apps/web"
+if [ -d "$WEB_DIR/.next" ]; then
+    mkdir -p "$WEB_DIR/.next/standalone/apps/web/.next"
+    cp -r "$WEB_DIR/.next/static" "$WEB_DIR/.next/standalone/apps/web/.next/static"
+    if [ -d "$WEB_DIR/public" ]; then
+        mkdir -p "$WEB_DIR/.next/standalone/apps/web/public"
+        cp -r "$WEB_DIR/public"/* "$WEB_DIR/.next/standalone/apps/web/public/" 2>/dev/null || true
+    fi
+    success "Static assets copied to standalone"
+fi
+
 success "Build completed"
 
 # Database migrations
