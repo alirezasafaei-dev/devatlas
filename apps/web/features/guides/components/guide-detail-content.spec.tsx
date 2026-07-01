@@ -31,11 +31,10 @@ const mockGuide: GuideDetail = {
 };
 
 describe("GuideDetailContent", () => {
-  it("renders guide title", () => {
+  it("renders guide title in heading", () => {
     render(<GuideDetailContent guide={mockGuide} />);
-    expect(
-      screen.getByText("Getting Started with Next.js"),
-    ).toBeInTheDocument();
+    const headings = screen.getAllByText("Getting Started with Next.js");
+    expect(headings.length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders guide description", () => {

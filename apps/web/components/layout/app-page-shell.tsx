@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { SiteHeader } from '../../features/navigation';
+import { SiteFooter, SiteHeader } from '../../features/navigation';
 
 import { PageShell } from './page-shell';
 
@@ -13,6 +13,7 @@ export function AppPageShell({ children }: AppPageShellProps): React.JSX.Element
     <PageShell>
       <SiteHeader />
       {children}
+      <SiteFooter />
     </PageShell>
   );
 }

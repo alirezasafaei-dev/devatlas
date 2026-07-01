@@ -5,8 +5,9 @@ export type NavigationItem = {
 };
 
 export const navigationItems: NavigationItem[] = [
-  { href: '/', label: 'Overview', match: 'exact' },
+  { href: '/', label: 'Home', match: 'exact' },
   { href: '/guides', label: 'Guides', match: 'prefix' },
   { href: '/tools', label: 'Tools', match: 'prefix' },
   { href: '/categories', label: 'Categories', match: 'prefix' },
+  { href: '/search', label: 'Search', match: 'exact' },
 ];

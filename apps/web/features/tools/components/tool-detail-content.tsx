@@ -1,5 +1,6 @@
 import type { AiSummary, RelatedContentItem, ToolDetail } from '@devatlas/types';
 
+import { Breadcrumbs } from '../../../components/layout/breadcrumbs';
 import { AiSummaryCard } from '../../ai/components/ai-summary-card';
 import { RelatedContentSection } from '../../content-relations/components/related-content-section';
 
@@ -12,6 +13,11 @@ interface ToolDetailContentProps {
 export function ToolDetailContent({ tool, summary, related = [] }: ToolDetailContentProps) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10">
+      <Breadcrumbs items={[
+        { label: 'Tools', href: '/tools' },
+        { label: tool.name },
+      ]} />
+
       <header className="mb-8 space-y-4">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold leading-tight">{tool.name}</h1>

@@ -11,8 +11,12 @@ import { getTaxonomyFilters, parseToolListParams } from "../../lib/list-page";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Tools - DevAtlas",
-  description: "Browse the DevAtlas developer tools catalog.",
+  title: "Tools",
+  description: "Explore vetted developer tools with category context and quick metadata.",
+  openGraph: {
+    title: "Tools - DevAtlas",
+    description: "Explore vetted developer tools with category context and quick metadata.",
+  },
 };
 
 type ToolsPageProps = {

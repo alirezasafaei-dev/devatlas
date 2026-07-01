@@ -41,7 +41,7 @@ const mockTools: ToolListItem[] = [
 describe("ToolsList", () => {
   it("renders empty state when no tools", () => {
     render(<ToolsList tools={[]} />);
-    expect(screen.getByText("No tools found.")).toBeInTheDocument();
+    expect(screen.getByText("No tools found")).toBeInTheDocument();
   });
 
   it("renders tool cards when tools provided", () => {
@@ -52,7 +52,7 @@ describe("ToolsList", () => {
 
   it("does not render empty state when tools exist", () => {
     render(<ToolsList tools={mockTools} />);
-    expect(screen.queryByText("No tools found.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No tools found")).not.toBeInTheDocument();
   });
 
   it("renders correct number of tool cards", () => {

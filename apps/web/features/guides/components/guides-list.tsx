@@ -1,4 +1,5 @@
 import type { GuideListItem } from '@devatlas/types';
+import Link from 'next/link';
 
 import { GuideCard } from './guide-card';
 
@@ -8,7 +9,18 @@ interface GuidesListProps {
 
 export function GuidesList({ guides }: GuidesListProps) {
   if (guides.length === 0) {
-    return <p className="py-12 text-center text-neutral-500">No guides found.</p>;
+    return (
+      <div className="py-16 text-center">
+        <p className="text-lg font-medium text-neutral-600 dark:text-neutral-400">No guides found</p>
+        <p className="mt-2 text-sm text-neutral-500">
+          Check back later for new guides, or{' '}
+          <Link href="/categories" className="underline hover:text-foreground">
+            browse by category
+          </Link>
+          .
+        </p>
+      </div>
+    );
   }
 
   return (

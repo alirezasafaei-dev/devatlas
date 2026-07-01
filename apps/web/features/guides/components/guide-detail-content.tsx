@@ -1,5 +1,6 @@
 import { Difficulty, type AiSummary, type GuideDetail, type RelatedContentItem } from '@devatlas/types';
 
+import { Breadcrumbs } from '../../../components/layout/breadcrumbs';
 import { AiSummaryCard } from '../../ai/components/ai-summary-card';
 import { RelatedContentSection } from '../../content-relations/components/related-content-section';
 
@@ -18,6 +19,11 @@ interface GuideDetailContentProps {
 export function GuideDetailContent({ guide, summary, related = [] }: GuideDetailContentProps) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-10">
+      <Breadcrumbs items={[
+        { label: 'Guides', href: '/guides' },
+        { label: guide.title },
+      ]} />
+
       <header className="mb-8 space-y-3">
         <h1 className="text-3xl font-bold leading-tight">{guide.title}</h1>
         <p className="text-lg text-neutral-600 dark:text-neutral-400">{guide.description}</p>

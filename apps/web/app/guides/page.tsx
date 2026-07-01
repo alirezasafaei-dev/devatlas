@@ -11,8 +11,12 @@ import { getTaxonomyFilters, parseGuideListParams } from "../../lib/list-page";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Guides - DevAtlas",
-  description: "Browse developer guides and tutorials",
+  title: "Guides",
+  description: "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
+  openGraph: {
+    title: "Guides - DevAtlas",
+    description: "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
+  },
 };
 
 type GuidesPageProps = {

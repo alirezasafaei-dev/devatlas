@@ -10,8 +10,12 @@ import { parseCategoryListParams } from "../../lib/list-page";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Categories - DevAtlas",
-  description: "Browse DevAtlas categories for guides and tools.",
+  title: "Categories",
+  description: "Content domains used to organize guides and tools across the platform.",
+  openGraph: {
+    title: "Categories - DevAtlas",
+    description: "Content domains used to organize guides and tools across the platform.",
+  },
 };
 
 type CategoriesPageProps = {

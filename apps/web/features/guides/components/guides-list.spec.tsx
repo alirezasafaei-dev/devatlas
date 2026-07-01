@@ -35,7 +35,7 @@ const mockGuides: GuideListItem[] = [
 describe("GuidesList", () => {
   it("renders empty state when no guides", () => {
     render(<GuidesList guides={[]} />);
-    expect(screen.getByText("No guides found.")).toBeInTheDocument();
+    expect(screen.getByText("No guides found")).toBeInTheDocument();
   });
 
   it("renders guide cards when guides provided", () => {
@@ -46,7 +46,7 @@ describe("GuidesList", () => {
 
   it("does not render empty state when guides exist", () => {
     render(<GuidesList guides={mockGuides} />);
-    expect(screen.queryByText("No guides found.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No guides found")).not.toBeInTheDocument();
   });
 
   it("renders correct number of guide cards", () => {

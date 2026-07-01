@@ -1,4 +1,5 @@
 import type { ToolListItem } from '@devatlas/types';
+import Link from 'next/link';
 
 import { ToolCard } from './tool-card';
 
@@ -8,7 +9,18 @@ interface ToolsListProps {
 
 export function ToolsList({ tools }: ToolsListProps) {
   if (tools.length === 0) {
-    return <p className="py-12 text-center text-neutral-500">No tools found.</p>;
+    return (
+      <div className="py-16 text-center">
+        <p className="text-lg font-medium text-neutral-600 dark:text-neutral-400">No tools found</p>
+        <p className="mt-2 text-sm text-neutral-500">
+          Check back later for new tools, or{' '}
+          <Link href="/categories" className="underline hover:text-foreground">
+            browse by category
+          </Link>
+          .
+        </p>
+      </div>
+    );
   }
 
   return (
