@@ -19,7 +19,6 @@ export class SearchController {
   ) {}
 
   @Post()
-  @UseGuards(ApiKeyGuard)
   async search(@Body() dto: SearchRequestDto): Promise<SearchResponse> {
     return this.service.search(dto);
   }
