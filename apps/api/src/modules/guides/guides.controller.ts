@@ -8,11 +8,14 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 
-import type { CreateGuideDto } from "./dto/create-guide.dto";
-import type { GuideQueryDto } from "./dto/guide-query.dto";
-import type { UpdateGuideDto } from "./dto/update-guide.dto";
+import { ApiKeyGuard } from "../../common/security/api-key.guard";
+
+import { CreateGuideDto } from "./dto/create-guide.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { GuideQueryDto } from "./dto/guide-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports
+import { UpdateGuideDto } from "./dto/update-guide.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports
 import { GuidesService } from "./guides.service";
 
 @Controller("guides")
@@ -30,16 +33,19 @@ export class GuidesController {
   }
 
   @Post()
+  @UseGuards(ApiKeyGuard)
   create(@Body() dto: CreateGuideDto) {
     return this.service.create(dto);
   }
 
   @Patch(":id")
+  @UseGuards(ApiKeyGuard)
   update(@Param("id") id: string, @Body() dto: UpdateGuideDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(":id")
+  @UseGuards(ApiKeyGuard)
   delete(@Param("id") id: string) {
     return this.service.delete(id);
   }

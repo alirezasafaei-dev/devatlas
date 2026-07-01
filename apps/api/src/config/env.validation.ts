@@ -12,6 +12,8 @@ export const envSchema = z.object({
   RATE_LIMIT_SEARCH_MAX: z.coerce.number().int().min(1).default(30),
   RATE_LIMIT_AI_MAX: z.coerce.number().int().min(1).default(10),
   RATE_LIMIT_HEALTH_MAX: z.coerce.number().int().min(1).default(60),
+  RATE_LIMIT_REINDEX_MAX: z.coerce.number().int().min(1).default(3),
+  ADMIN_KEY: z.string().min(1).optional(),
 });
 
 export type EnvVars = z.infer<typeof envSchema>;

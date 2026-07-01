@@ -9,11 +9,14 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 
-import type { CreateToolDto } from "./dto/create-tool.dto";
-import type { ToolQueryDto } from "./dto/tool-query.dto";
-import type { UpdateToolDto } from "./dto/update-tool.dto";
+import { ApiKeyGuard } from "../../common/security/api-key.guard";
+
+import { CreateToolDto } from "./dto/create-tool.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { ToolQueryDto } from "./dto/tool-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { UpdateToolDto } from "./dto/update-tool.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
 import { ToolsService } from "./tools.service";
 
 @Controller("tools")
@@ -41,11 +44,13 @@ export class ToolsController {
   }
 
   @Post()
+  @UseGuards(ApiKeyGuard)
   async create(@Body() dto: CreateToolDto): Promise<ToolDetail> {
     return this.service.create(dto);
   }
 
   @Put(":slug")
+  @UseGuards(ApiKeyGuard)
   async update(
     @Param("slug") slug: string,
     @Body() dto: UpdateToolDto,
@@ -54,6 +59,7 @@ export class ToolsController {
   }
 
   @Delete(":slug")
+  @UseGuards(ApiKeyGuard)
   async remove(@Param("slug") slug: string): Promise<Tool> {
     return this.service.delete(slug);
   }

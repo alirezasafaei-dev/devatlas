@@ -82,4 +82,27 @@ describe("RateLimitGuard", () => {
       /Too many requests/,
     );
   });
+
+  it("allows reindex bucket requests under the configured limit", () => {
+    const reflector = {
+      getAllAndOverride: vi.fn().mockReturnValue({ bucket: "reindex" }),
+    };
+    const configService = {
+      get: vi.fn((key: string, defaultValue?: number) => {
+        if (key === "app.rateLimit.windowMs") return 60_000;
+        if (key === "app.rateLimit.reindexMax") return 2;
+        return defaultValue;
+      }),
+    };
+    const guard = new RateLimitGuard(
+      reflector as never,
+      configService as never,
+    );
+
+    expect(guard.canActivate(createContext())).toBe(true);
+    expect(guard.canActivate(createContext())).toBe(true);
+    expect(() => guard.canActivate(createContext())).toThrowError(
+      /Too many requests/,
+    );
+  });
 });

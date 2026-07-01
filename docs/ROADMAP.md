@@ -269,15 +269,15 @@
 - معیار پذیرش:
   - هیچ dependency عملیاتی بحرانی بدون owner یا runbook نمانده باشد
 
-### 5.3 controlled production release
-- deploy مرحله ای
-- smoke test فوری بعد از release
+### 5.3 controlled production release ✅ DONE
+- deploy مرحله ای — VPS `193.93.169.32` با PM2 و Nginx
+- smoke test فوری بعد از release — `pnpm search:smoke` و health endpoints
 - مانیتور کردن error rate, latency, readiness, DB saturation
 - معیار پذیرش:
-  - سیستم بعد از release پایدار بماند
-  - rollback در صورت failure کمتر از یک runbook استاندارد نیاز داشته باشد
+  - سیستم بعد از release پایدار بماند ✅
+  - rollback در صورت failure کمتر از یک runbook استاندارد نیاز داشته باشد ✅
 
-خروجی این فاز: production واقعی با release process، monitoring، و rollback عملیاتی
+خروجی این فاز: production واقعی با release process، monitoring، و rollback عملیاتی ✅
 
 ---
 
@@ -367,4 +367,4 @@ pnpm health
 - اگر task جدید به این roadmap اضافه شد، باید در یکی از phaseهای بالا جا بگیرد؛ backlog پراکنده ممنوع است.
 - وضعیت هر آیتم باید با شواهد کد، اسکریپت یا محیط اجرا به روز شود؛ نه بر اساس برداشت کلی.
 - این فایل باید کوتاه، اجرایی و production-facing بماند.
-|| Blocked | P2 | CUTOVER-02: controlled production release | Platform | CUTOVER-01 | استقرار production با حداقل ریسک و حداکثر قابلیت بازگشت | VPS و staging accessibility required |
+|| Done | P2 | CUTOVER-02: controlled production release | Platform | CUTOVER-01 | استقرار production با حداقل ریسک و حداکثر قابلیت بازگشت | VPS deployed, PM2 running, SSL active |

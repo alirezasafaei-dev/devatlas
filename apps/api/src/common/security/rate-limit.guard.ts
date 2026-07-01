@@ -82,6 +82,10 @@ export class RateLimitGuard implements CanActivate {
       return this.configService.get<number>("app.rateLimit.healthMax", 60);
     }
 
+    if (bucket === "reindex") {
+      return this.configService.get<number>("app.rateLimit.reindexMax", 3);
+    }
+
     return this.configService.get<number>("app.rateLimit.searchMax", 30);
   }
 

@@ -1,6 +1,7 @@
 import { Difficulty, type AiSummary, type GuideDetail, type RelatedContentItem } from '@devatlas/types';
 
 import { Breadcrumbs } from '../../../components/layout/breadcrumbs';
+import { sanitizeHtml } from '../../../lib/sanitize';
 import { AiSummaryCard } from '../../ai/components/ai-summary-card';
 import { RelatedContentSection } from '../../content-relations/components/related-content-section';
 
@@ -37,7 +38,7 @@ export function GuideDetailContent({ guide, summary, related = [] }: GuideDetail
       {summary ? <AiSummaryCard summary={summary} /> : null}
 
       <div className="prose prose-neutral max-w-none dark:prose-invert">
-        <div dangerouslySetInnerHTML={{ __html: guide.content }} />
+        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(guide.content) }} />
       </div>
 
       <RelatedContentSection items={related} title="Continue with related content" />

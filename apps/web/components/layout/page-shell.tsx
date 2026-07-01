@@ -5,5 +5,5 @@ type PageShellProps = {
 };
 
 export function PageShell({ children }: PageShellProps): React.JSX.Element {
-  return <main className="min-h-screen bg-background text-foreground">{children}</main>;
+  return <main id="main-content" className="min-h-screen bg-background text-foreground">{children}</main>;
 }

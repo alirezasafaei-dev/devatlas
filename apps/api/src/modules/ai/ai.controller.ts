@@ -9,11 +9,12 @@ import {
   UseGuards,
 } from "@nestjs/common";
 
+import { ApiKeyGuard } from "../../common/security/api-key.guard";
 import { RateLimit } from "../../common/security/rate-limit.decorator";
 import { RateLimitGuard } from "../../common/security/rate-limit.guard";
 
 import { AiService } from "./ai.service";
-import type { AskAiDto } from "./dto/ask-ai.dto";
+import { AskAiDto } from "./dto/ask-ai.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
 
 @Controller("ai")
 @UseGuards(RateLimitGuard)
@@ -30,6 +31,7 @@ export class AiController {
   }
 
   @Post("ask")
+  @UseGuards(ApiKeyGuard)
   ask(@Body() dto: AskAiDto): Promise<AiAnswer> {
     return this.service.ask(dto);
   }

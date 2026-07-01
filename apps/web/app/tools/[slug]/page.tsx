@@ -55,7 +55,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
 
-    if (message.includes('404')) {
+    if (message.includes('API error 404') || message.includes('404')) {
       notFound();
     }
 

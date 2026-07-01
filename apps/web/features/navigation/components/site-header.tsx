@@ -99,7 +99,7 @@ export function SiteHeader(): React.JSX.Element {
             className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
           >
-            {dark ? <SunIcon /> : <MoonIcon />}
+            <span aria-hidden="true">{dark ? <SunIcon /> : <MoonIcon />}</span>
           </button>
 
           <button
@@ -108,7 +108,7 @@ export function SiteHeader(): React.JSX.Element {
             className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
             aria-label="Toggle navigation menu"
           >
-            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+            <span aria-hidden="true">{mobileOpen ? <CloseIcon /> : <MenuIcon />}</span>
           </button>
         </div>
       </Container>

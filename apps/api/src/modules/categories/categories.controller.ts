@@ -8,12 +8,15 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 
+import { ApiKeyGuard } from "../../common/security/api-key.guard";
+
 import { CategoriesService } from "./categories.service";
-import type { CategoryQueryDto } from "./dto/category-query.dto";
-import type { CreateCategoryDto } from "./dto/create-category.dto";
-import type { UpdateCategoryDto } from "./dto/update-category.dto";
+import { CategoryQueryDto } from "./dto/category-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { CreateCategoryDto } from "./dto/create-category.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { UpdateCategoryDto } from "./dto/update-category.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
 
 @Controller("categories")
 export class CategoriesController {
@@ -32,16 +35,19 @@ export class CategoriesController {
   }
 
   @Post()
+  @UseGuards(ApiKeyGuard)
   async create(@Body() dto: CreateCategoryDto) {
     return this.service.create(dto);
   }
 
   @Put(":slug")
+  @UseGuards(ApiKeyGuard)
   async update(@Param("slug") slug: string, @Body() dto: UpdateCategoryDto) {
     return this.service.update(slug, dto);
   }
 
   @Delete(":slug")
+  @UseGuards(ApiKeyGuard)
   async remove(@Param("slug") slug: string) {
     return this.service.delete(slug);
   }

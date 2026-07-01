@@ -47,8 +47,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         title="Search"
         description="Search across guides and tools from one canonical API-backed entry point."
       >
-        <form action="/search" className="mb-8 flex flex-col gap-3 sm:flex-row">
+        <form action="/search" aria-label="Search" className="mb-8 flex flex-col gap-3 sm:flex-row">
+          <label htmlFor="search-q" className="sr-only">Search</label>
           <input
+            id="search-q"
             type="search"
             name="q"
             defaultValue={query}
