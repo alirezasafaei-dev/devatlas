@@ -49,35 +49,40 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       >
         <form action="/search" aria-label="Search" className="mb-8 flex flex-col gap-3 sm:flex-row">
           <label htmlFor="search-q" className="sr-only">Search</label>
-          <input
-            id="search-q"
-            type="search"
-            name="q"
-            defaultValue={query}
-            placeholder="Search guides, tools, and topics"
-            className="min-h-12 flex-1 rounded-lg border border-neutral-300 px-4 py-3 text-sm outline-none ring-0 transition focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900"
-          />
+          <div className="relative flex-1">
+            <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <input
+              id="search-q"
+              type="search"
+              name="q"
+              defaultValue={query}
+              placeholder="Search guides, tools, and topics"
+              className="min-h-12 w-full rounded-lg border border-border pl-10 pr-4 py-3 text-sm outline-none ring-0 transition-colors duration-200 focus:border-foreground/30 focus:ring-2 focus:ring-foreground/10 dark:border-border dark:bg-background"
+            />
+          </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+            className="rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 dark:bg-background dark:text-foreground dark:hover:bg-background/90"
           >
             Search
           </button>
         </form>
 
         {isQueryTooLong ? (
-          <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-6 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+          <p className="rounded-lg border border-border bg-destructive/10 px-4 py-6 text-sm text-destructive dark:border-destructive dark:bg-destructive/10 dark:text-destructive">
             Query is too long. Please use up to {MAX_QUERY_LENGTH} characters.
           </p>
         ) : query ? (
           <div className="space-y-4">
             {searchError ? (
-              <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-6 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300">
+              <p className="rounded-lg border border-border bg-destructive/10 px-4 py-6 text-sm text-destructive dark:border-destructive dark:bg-destructive/10 dark:text-destructive">
                 Search failed. {searchError}
               </p>
             ) : (
               <>
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                <p className="text-sm text-muted-foreground">
                   {response?.total ?? 0} result(s) for "{query}".
                 </p>
                 <SearchResults query={query} results={response?.results ?? []} />
@@ -85,7 +90,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             )}
           </div>
         ) : (
-          <p className="rounded-lg border border-dashed border-neutral-300 px-4 py-10 text-center text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+          <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-muted-foreground dark:border-border dark:text-muted-foreground">
             Start with a query to search guides and tools.
           </p>
         )}

@@ -27,7 +27,7 @@ export function SiteFooter(): React.JSX.Element {
   return (
     <footer className="border-t bg-background">
       <Container className="py-10">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
           <div className="sm:col-span-2">
             <Link href="/" className="flex items-center gap-2 text-lg font-bold">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-[10px] font-bold text-background">

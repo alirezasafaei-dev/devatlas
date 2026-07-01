@@ -20,7 +20,11 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
         </li>
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1">
-            <span className="text-muted-foreground/50">/</span>
+            <span aria-hidden="true" className="flex items-center text-muted-foreground/50">
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </span>
             {item.href ? (
               <Link href={item.href} className="hover:text-foreground transition-colors">
                 {item.label}

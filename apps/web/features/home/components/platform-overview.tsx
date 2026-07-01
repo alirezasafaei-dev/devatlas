@@ -1,11 +1,17 @@
-import { Badge, Card, Container, Grid, Section, Stack } from "@devatlas/ui";
+import type { GuideListItem, ToolListItem } from "@devatlas/types";
+import { Badge, Card, Container, Section, Stack } from "@devatlas/ui";
 import Link from "next/link";
 
+import { GuideCard } from "../../guides/components/guide-card";
+import { ToolCard } from "../../tools/components/tool-card";
+
 type PlatformOverviewProps = {
-  guides: Array<{ title: string; slug: string; description: string; category: string; difficulty: string; readingTime: number }>;
-  tools: Array<{ name: string; slug: string; description: string; category: string }>;
+  guides: GuideListItem[];
+  tools: ToolListItem[];
   guideCount: number;
   toolCount: number;
+  categoryCount: number;
+  tagCount: number;
 };
 
 export function PlatformOverview({
@@ -13,6 +19,8 @@ export function PlatformOverview({
   tools,
   guideCount,
   toolCount,
+  categoryCount,
+  tagCount,
 }: PlatformOverviewProps): React.JSX.Element {
   return (
     <>
@@ -20,7 +28,7 @@ export function PlatformOverview({
         <Container>
           <Stack gap="lg" className="items-center text-center">
             <Badge variant="secondary" className="text-xs">Developer Platform</Badge>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               Navigate the Developer Ecosystem
             </h1>
             <p className="max-w-2xl text-lg text-muted-foreground">
@@ -43,7 +51,7 @@ export function PlatformOverview({
               </Link>
               <Link
                 href="/search"
-                className="inline-flex items-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Search
               </Link>
@@ -54,7 +62,7 @@ export function PlatformOverview({
 
       <Section spacing="md">
         <Container>
-          <Grid columns={4} gap="md">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Card className="border-border/80 bg-card p-5 text-center">
               <p className="text-2xl font-bold text-card-foreground">{guideCount}</p>
               <p className="mt-1 text-xs text-muted-foreground">Guides</p>
@@ -64,14 +72,14 @@ export function PlatformOverview({
               <p className="mt-1 text-xs text-muted-foreground">Tools</p>
             </Card>
             <Card className="border-border/80 bg-card p-5 text-center">
-              <p className="text-2xl font-bold text-card-foreground">10</p>
+              <p className="text-2xl font-bold text-card-foreground">{categoryCount}</p>
               <p className="mt-1 text-xs text-muted-foreground">Categories</p>
             </Card>
             <Card className="border-border/80 bg-card p-5 text-center">
-              <p className="text-2xl font-bold text-card-foreground">3</p>
-              <p className="mt-1 text-xs text-muted-foreground">Skill Levels</p>
+              <p className="text-2xl font-bold text-card-foreground">{tagCount}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Tags</p>
             </Card>
-          </Grid>
+          </div>
         </Container>
       </Section>
 
@@ -86,15 +94,7 @@ export function PlatformOverview({
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {guides.map((guide) => (
-                <Link key={guide.slug} href={`/guides/${guide.slug}`} className="block rounded-lg border border-border p-5 transition-shadow hover:shadow-md">
-                  <h3 className="font-semibold">{guide.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{guide.description}</p>
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                    <span className="rounded bg-muted px-2 py-0.5">{guide.category}</span>
-                    <span>{guide.difficulty}</span>
-                    <span>{guide.readingTime} min</span>
-                  </div>
-                </Link>
+                <GuideCard key={guide.id} guide={guide} />
               ))}
             </div>
           </Container>
@@ -112,13 +112,7 @@ export function PlatformOverview({
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {tools.map((tool) => (
-                <Link key={tool.slug} href={`/tools/${tool.slug}`} className="block rounded-lg border border-border p-5 transition-shadow hover:shadow-md">
-                  <h3 className="font-semibold">{tool.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{tool.description}</p>
-                  <div className="mt-3">
-                    <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tool.category}</span>
-                  </div>
-                </Link>
+                <ToolCard key={tool.id} tool={tool} />
               ))}
             </div>
           </Container>

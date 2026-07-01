@@ -98,3 +98,13 @@ body {
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .dark .prose pre { background: hsl(222 47% 12%); }
+
+*:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.prose img {
+  loading: lazy;
+}

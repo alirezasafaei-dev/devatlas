@@ -113,31 +113,34 @@ export function SiteHeader(): React.JSX.Element {
         </div>
       </Container>
 
-      {mobileOpen && (
-        <nav aria-label="Mobile" className="border-t px-4 pb-4 pt-2 md:hidden">
-          <div className="flex flex-col gap-1">
-            {navigationItems.map((item) => {
-              const active = isActive(pathname, item.href, item.match);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={[
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-foreground text-background"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  ].join(" ")}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+      <nav
+        aria-label="Mobile"
+        className={`border-t px-4 pt-2 md:hidden transition-all duration-300 ease-in-out ${
+          mobileOpen ? "max-h-96 opacity-100 pb-4" : "max-h-0 overflow-hidden opacity-0"
+        }`}
+      >
+        <div className="flex flex-col gap-1">
+          {navigationItems.map((item) => {
+            const active = isActive(pathname, item.href, item.match);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={[
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ].join(" ")}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 }

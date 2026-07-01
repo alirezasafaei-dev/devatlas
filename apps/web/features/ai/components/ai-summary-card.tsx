@@ -12,13 +12,13 @@ export function AiSummaryCard({ summary }: AiSummaryCardProps) {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
             AI Summary
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-neutral-100">Quick context for {summary.title}</h2>
+          <h2 className="mt-1 text-lg font-semibold text-foreground dark:text-foreground">Quick context for {summary.title}</h2>
         </div>
-        <span className="rounded-full bg-white/80 px-3 py-1 text-xs text-emerald-800 dark:bg-neutral-900/60 dark:text-emerald-200">
+        <span className="rounded-full bg-white/80 px-3 py-1 text-xs text-emerald-800 dark:bg-background/60 dark:text-emerald-200">
           {summary.model}
         </span>
       </div>
-      <p className="mt-4 text-sm leading-7 text-neutral-700 dark:text-neutral-300">{summary.summary}</p>
+      <p className="mt-4 text-sm leading-7 text-muted-foreground dark:text-muted-foreground">{summary.summary}</p>
     </section>
   );
 }
