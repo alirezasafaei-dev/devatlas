@@ -1,8 +1,7 @@
 import { Container } from "@devatlas/ui";
 import Link from "next/link";
 
-const API_BASE_URL =
-  process.env["NEXT_PUBLIC_API_BASE_URL"] ?? "https://api.devatlas.ir";
+import { webEnv } from "../../../lib/env";
 
 const footerLinks = [
   {
@@ -18,8 +17,8 @@ const footerLinks = [
     title: "Platform",
     links: [
       { href: "/search", label: "Search" },
-      { href: `${API_BASE_URL}/api/v1/health/ready`, label: "API Status" },
-      { href: API_BASE_URL, label: "API Docs" },
+      { href: `${webEnv.apiBaseUrl}/api/v1/health/ready`, label: "API Status" },
+      { href: webEnv.apiBaseUrl, label: "API Docs" },
     ],
   },
 ];

@@ -10,7 +10,7 @@ export class HttpClient {
   constructor(config: HttpClientConfig) {
     this.baseUrl = config.baseUrl;
     this.defaultHeaders = config.defaultHeaders ?? {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     };
   }
 
@@ -19,8 +19,8 @@ export class HttpClient {
       ...options,
       headers: {
         ...this.defaultHeaders,
-        ...(options.headers ?? {})
-      }
+        ...(options.headers ?? {}),
+      },
     });
 
     if (!response.ok) {
@@ -28,6 +28,7 @@ export class HttpClient {
       throw new Error(`API error ${response.status}: ${text}`);
     }
 
-    return response.json() as Promise<T>;
+    const data: unknown = await response.json();
+    return data as T;
   }
 }
