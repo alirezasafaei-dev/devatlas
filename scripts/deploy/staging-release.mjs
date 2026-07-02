@@ -39,9 +39,9 @@ function runGit(args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
-const host = getArg('host', process.env['DEVATLAS_STAGING_HOST'] ?? '185.3.124.93');
-const user = getArg('user', process.env['DEVATLAS_STAGING_USER'] ?? 'deploy');
-const keyPath = getArg('key', process.env['DEVATLAS_STAGING_KEY'] ?? '/home/dev/.ssh/id_ed25519');
+const host = getArg('host', process.env['DEVATLAS_STAGING_HOST'] ?? '193.93.169.32');
+const user = getArg('user', process.env['DEVATLAS_STAGING_USER'] ?? 'ubuntu');
+const keyPath = getArg('key', process.env['DEVATLAS_STAGING_KEY'] ?? '~/.ssh/id_ed25519');
 const remoteScript = getArg(
   'remote-script',
   process.env['DEVATLAS_STAGING_REMOTE_SCRIPT'] ?? '/var/www/devatlas/shared/scripts/deploy-staging.sh',
