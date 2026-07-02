@@ -149,7 +149,7 @@ jobs:
 
       - name: Upload deployment manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-deploy-manifest
           path: tmp/production-deploy/manifest.json
