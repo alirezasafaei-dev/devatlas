@@ -1,0 +1,70 @@
+---
+name: "Figma"
+slug: "figma"
+description: "Collaborative interface design and prototyping tool"
+category: "frontend"
+tags:
+  - "design"
+  - "ui-ux"
+  - "prototyping"
+website: "https://figma.com"
+related_guides:
+  - "css-grid-flexbox-complete"
+---
+
+## What is Figma?
+
+Figma is a cloud-based design tool for creating user interfaces, prototypes, and design systems. It enables real-time collaboration between designers and developers in a shared workspace.
+
+## Core Features
+
+### Vector Design Tools
+
+Figma provides professional vector editing capabilities including boolean operations, pen tools, and component-based design. All work is stored in the cloud and accessible from any browser.
+
+### Components and Variants
+
+Create reusable components with variants to manage different states and props. Components automatically propagate changes across all instances.
+
+```figma
+// Component structure
+Button
+├── Primary
+│   ├── Default
+│   ├── Hover
+│   └── Disabled
+└── Secondary
+    ├── Default
+    ├── Hover
+    └── Disabled
+```
+
+### Auto Layout
+
+Automatically resize and reflow elements based on content. Auto Layout mimics CSS Flexbox behavior, making it easy to translate designs to code.
+
+### Dev Mode
+
+Inspect designs, extract CSS properties, and copy asset specifications. Developers can access design tokens, spacing values, and component details directly from the design file.
+
+## Use Cases
+
+- **UI/Design Systems**: Build and maintain design systems with shared components, styles, and tokens.
+- **Prototyping**: Create interactive prototypes with transitions and animations for user testing.
+- **Collaborative Design**: Work simultaneously on the same file with real-time cursors and commenting.
+- **Handoff**: Share design specifications with developers through Dev Mode exports.
+
+## Integration with Development
+
+1. Export assets in multiple formats (SVG, PNG, PDF) with optimized settings.
+2. Use Figma API to programmatically extract design tokens.
+3. Connect with design-to-code tools for automatic component generation.
+4. Sync design tokens with CSS custom properties or Tailwind configuration.
+
+## Best Practices
+
+1. Use naming conventions for layers and components to maintain organization.
+2. Create a component library for shared UI elements across projects.
+3. Use auto layout consistently for responsive component behavior.
+4. Document component usage and props in Figma descriptions.
+5. Establish design tokens for colors, typography, and spacing.

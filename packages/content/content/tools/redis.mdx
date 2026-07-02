@@ -1,0 +1,70 @@
+---
+name: "Redis"
+slug: "redis"
+description: "In-memory data structure store for caching and real-time applications"
+category: "database"
+tags:
+  - "cache"
+  - "database"
+  - "performance"
+website: "https://redis.io"
+related_guides:
+  - "redis-caching-patterns"
+---
+
+## What is Redis?
+
+Redis (Remote Dictionary Server) is an open-source, in-memory data structure store used as a database, cache, message broker, and queue. It supports multiple data structures and operations with sub-millisecond response times.
+
+## Core Features
+
+### Data Structures
+
+Redis provides five primary data structures, each optimized for specific use cases:
+
+- **Strings**: Simple key-value storage for counters, sessions, and tokens.
+- **Lists**: Ordered collections for message queues and activity feeds.
+- **Hashes**: Field-value maps for storing objects with multiple attributes.
+- **Sets**: Unordered unique collections for tagging and membership.
+- **Sorted Sets**: Scored collections for leaderboards and priority queues.
+
+### Persistence
+
+Redis supports two persistence mechanisms: RDB snapshots for point-in-time backups and AOF (Append Only File) for durability. Both can be configured independently or combined.
+
+### Replication and Clustering
+
+Deploy Redis in master-replica configurations for read scaling, or use Redis Cluster for automatic sharding across multiple nodes.
+
+```bash
+# Connect to Redis
+redis-cli
+
+# Set and get a value
+SET user:123:name "John Doe"
+GET user:123:name
+
+# Hash operations
+HSET user:123 email "john@example.com" age 30
+HGETALL user:123
+```
+
+### Pub/Sub Messaging
+
+Publish and subscribe to channels for real-time communication between application components. Ideal for live notifications and event-driven architectures.
+
+## Use Cases
+
+- **Session Management**: Store user sessions with automatic expiration and fast access.
+- **Caching Layer**: Cache database query results to reduce latency and load.
+- **Rate Limiting**: Implement sliding window rate limiters using sorted sets.
+- **Real-Time Analytics**: Track metrics, counters, and leaderboards in real time.
+- **Job Queues**: Use lists and streams for reliable background job processing.
+
+## Best Practices
+
+1. Set appropriate TTL (time-to-live) values to manage memory usage.
+2. Use connection pooling to avoid creating too many client connections.
+3. Monitor memory usage and evicted keys to optimize cache efficiency.
+4. Use Redis Cluster for horizontal scaling beyond single-node limits.
+5. Implement retry logic and graceful degradation for cache misses.

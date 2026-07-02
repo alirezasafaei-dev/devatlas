@@ -1,0 +1,146 @@
+---
+name: "Kubernetes"
+slug: "kubernetes"
+description: "An open-source container orchestration platform for automating deployment, scaling, and management of containerized applications"
+category: "devops"
+tags:
+  - "orchestration"
+  - "containers"
+  - "cloud-native"
+website: "https://kubernetes.io"
+related_guides:
+  - "kubernetes-for-developers"
+---
+
+# Kubernetes
+
+Kubernetes (K8s) is an open-source system for automating deployment, scaling, and management of containerized applications. Originally developed by Google and now maintained by the Cloud Native Computing Foundation (CNCF), it has become the industry standard for container orchestration.
+
+## Why Kubernetes?
+
+Running a few containers on a single host is straightforward. But when you need to run hundreds or thousands of containers across multiple machines, with requirements for high availability, auto-scaling, rolling updates, and self-healing — you need an orchestration platform. Kubernetes handles all of this and more.
+
+### Key Capabilities
+
+- **Automatic bin packing**: Schedules containers onto nodes based on resource requirements and constraints
+- **Self-healing**: Restarts failed containers, replaces unresponsive ones, and reschedules when nodes die
+- **Horizontal scaling**: Scale applications up or down based on CPU usage, memory, or custom metrics
+- **Service discovery**: Provides DNS names and IP addresses for containers, enabling load balancing across instances
+- **Automated rollouts and rollbacks**: Gradually rolls out changes and automatically rolls back if something goes wrong
+- **Secret and configuration management**: Deploys and updates secrets and application configuration without rebuilding images
+
+## Core Architecture
+
+### Control Plane
+
+The control plane manages the overall state of the cluster. It consists of several components:
+
+- **kube-apiserver**: The front end for the Kubernetes control plane; all communication flows through the API
+- **etcd**: A consistent, highly available key-value store used as the backing store for all cluster data
+- **kube-scheduler**: Watches for newly created Pods with no assigned node and selects a node for them to run on
+- **kube-controller-manager**: Runs controller processes (Node controller, Replication controller, Endpoint controller, Service Account controller)
+
+### Worker Nodes
+
+Each worker node runs:
+
+- **kubelet**: An agent ensuring containers are running in a Pod on the node
+- **kube-proxy**: Maintains network rules on nodes, enabling Service abstraction
+- **Container runtime**: Software responsible for running containers (containerd, CRI-O)
+
+## Key Resources
+
+### Pods
+
+A Pod is the smallest deployable unit in Kubernetes — one or more containers that share networking and storage. Pods are ephemeral: when a Pod dies, it is not replaced automatically unless managed by a controller.
+
+### Deployments
+
+A Deployment declaratively manages Pods and ReplicaSets, providing rolling updates and rollbacks. You describe the desired state, and the Deployment controller changes the actual state to match.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+        - name: web
+          image: my-app:1.0
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+```
+
+### Services
+
+A Service provides a stable network endpoint for a set of Pods. Even as Pods are created and destroyed, the Service IP and DNS name remain constant.
+
+- **ClusterIP**: Exposes the Service internally within the cluster
+- **NodePort**: Exposes the Service on each Node's IP at a static port
+- **LoadBalancer**: Provisions an external load balancer (cloud provider dependent)
+
+### Ingress
+
+An Ingress manages external HTTP/HTTPS access to Services, providing routing rules, SSL termination, and virtual hosting.
+
+### ConfigMaps and Secrets
+
+ConfigMaps store non-confidential configuration data as key-value pairs. Secrets store sensitive data (passwords, tokens, certificates) with base64 encoding.
+
+## Common Use Cases
+
+### Microservices Deployment
+
+Deploy each microservice as a separate Deployment with its own scaling and update policies. Use Services and Ingress to manage inter-service and external communication.
+
+### Blue-Green and Canary Deployments
+
+Kubernetes natively supports sophisticated deployment strategies. Use two Deployments for blue-green deployments, or use traffic splitting for gradual canary rollouts.
+
+### Batch Processing
+
+Run one-off jobs or scheduled workloads using Jobs and CronJobs. Kubernetes handles resource allocation and cleanup automatically.
+
+### Stateful Applications
+
+StatefulSets provide stable network identities and persistent storage for applications that require them, such as databases, message queues, and distributed systems.
+
+## Networking Model
+
+Kubernetes enforces a flat networking model where every Pod gets its own IP address. Containers on different nodes can communicate without NAT. Network policies allow you to define firewall rules controlling traffic between Pods.
+
+## Storage
+
+Kubernetes abstracts storage through PersistentVolumes (PV) and PersistentVolumeClaims (PVC). PVs represent actual storage resources, while PVCs are requests for storage by developers. StorageClasses enable dynamic provisioning.
+
+## Best Practices
+
+1. **Always set resource requests and limits** to ensure fair scheduling and prevent resource starvation
+2. **Use namespaces** to organize and isolate workloads within a cluster
+3. **Implement health checks** using liveness and readiness probes to enable self-healing
+4. **Use Helm charts or Kustomize** for templating and managing configuration across environments
+5. **Enable RBAC** to enforce least-privilege access control
+6. **Monitor with Prometheus and Grafana** for observability into cluster and application health
+7. **Keep cluster versions current** to benefit from security patches and new features
+
+## Getting Started
+
+The quickest way to try Kubernetes locally is with Minikube, kind (Kubernetes in Docker), or Docker Desktop's built-in Kubernetes. These tools create a single-node cluster on your machine for learning and development.
+
+Kubernetes has a steep learning curve but delivers unparalleled power for running containerized workloads at scale. It is the foundation of modern cloud-native architectures.

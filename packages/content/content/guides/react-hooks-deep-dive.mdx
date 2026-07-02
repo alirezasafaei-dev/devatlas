@@ -1,0 +1,206 @@
+---
+title: "React Hooks Deep Dive"
+slug: "react-hooks-deep-dive"
+summary: "Understand how React hooks work under the hood, master advanced patterns, and avoid common pitfalls in state and effect management."
+category: "frontend"
+tags:
+  - "react"
+  - "hooks"
+  - "state-management"
+  - "performance"
+difficulty: "intermediate"
+reading_time: 18
+author: "DevAtlas Team"
+published_at: "2026-01-15T00:00:00+00:00"
+related_tools:
+  - "eslint"
+  - "visual-studio-code"
+---
+
+## How Hooks Work Internally
+
+React hooks rely on a linked list of hook calls stored on the fiber node. Each render calls hooks in the same order, which is why hooks must not be called conditionally.
+
+```javascript
+// React stores hooks as a linked list on the fiber
+// Simplified internal representation:
+let hooks = [];
+let currentHookIndex = 0;
+
+function useState(initialValue) {
+  const hook = hooks[currentHookIndex] || { state: initialValue };
+  hooks[currentHookIndex] = hook;
+  currentHookIndex++;
+
+  const setState = (newValue) => {
+    hook.state = newValue;
+    scheduleRerender();
+  };
+
+  return [hook.state, setState];
+}
+```
+
+Understanding this explains why the Rules of Hooks exist — breaking call order corrupts the linked list.
+
+## useState Patterns
+
+### Lazy Initialization
+
+When initial state depends on expensive computation or props, pass a function to `useState`.
+
+```javascript
+function Counter({ initialCount }) {
+  // Only runs on first render
+  const [count, setCount] = useState(() => {
+    return initialCount + computeExpensiveValue();
+  });
+
+  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
+}
+```
+
+### Functional Updates
+
+Always use the callback form when new state depends on previous state to avoid stale closures.
+
+```javascript
+// Wrong — may use stale state
+setCount(count + 1);
+
+// Correct — always uses latest state
+setCount(prev => prev + 1);
+```
+
+## useEffect Lifecycle
+
+`useEffect` combines `componentDidMount`, `componentDidUpdate`, and `componentWillUnmount` into a single API.
+
+```javascript
+function UserProfile({ userId }) {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchUser() {
+      const response = await fetch(`/api/users/${userId}`);
+      const data = await response.json();
+      if (!cancelled) setUser(data);
+    }
+
+    fetchUser();
+
+    // Cleanup function — runs before next effect and on unmount
+    return () => { cancelled = true; };
+  }, [userId]); // Re-run when userId changes
+
+  if (!user) return <Spinner />;
+  return <div>{user.name}</div>;
+}
+```
+
+The cleanup function prevents state updates on unmounted components and cancels outdated async work.
+
+## useRef for Mutable Values
+
+`useRef` persists values across renders without triggering re-renders. It is the escape hatch for DOM access and mutable instance variables.
+
+```javascript
+function Stopwatch() {
+  const [time, setTime] = useState(0);
+  const intervalRef = useRef(null);
+
+  const start = () => {
+    intervalRef.current = setInterval(() => {
+      setTime(t => t + 1);
+    }, 1000);
+  };
+
+  const stop = () => {
+    clearInterval(intervalRef.current);
+  };
+
+  useEffect(() => {
+    return () => clearInterval(intervalRef.current);
+  }, []);
+
+  return (
+    <div>
+      <p>{time}s</p>
+      <button onClick={start}>Start</button>
+      <button onClick={stop}>Stop</button>
+    </div>
+  );
+}
+```
+
+## useMemo and useCallback
+
+These hooks memoize values and functions to prevent unnecessary re-renders of child components.
+
+```javascript
+function ProductList({ products, filter }) {
+  // Only recompute when products or filter changes
+  const filtered = useMemo(() => {
+    return products.filter(p => p.category === filter);
+  }, [products, filter]);
+
+  // Stable reference prevents child re-renders
+  const handleClick = useCallback((id) => {
+    console.log(`Selected product ${id}`);
+  }, []);
+
+  return (
+    <ul>
+      {filtered.map(p => (
+        <ProductItem key={p.id} product={p} onClick={handleClick} />
+      ))}
+    </ul>
+  );
+}
+```
+
+Do not memoize everything. Profile first. Memoization has a cost — only use it when measurements show a benefit.
+
+## Custom Hooks
+
+Custom hooks encapsulate reusable stateful logic. Name them starting with `use` so React enforces the Rules of Hooks.
+
+```javascript
+function useLocalStorage(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
+// Usage
+function Settings() {
+  const [theme, setTheme] = useLocalStorage('theme', 'light');
+  return <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+    Toggle Theme
+  </button>;
+}
+```
+
+## Common Pitfalls
+
+- **Missing dependencies in useEffect.** The exhaustive-deps lint rule catches this. Fix the effect, do not disable the rule.
+- **Creating objects or arrays inline in JSX.** New references on every render defeat memoization.
+- **Using useEffect for derived state.** Compute it during render instead.
+- **Overusing Context for high-frequency updates.** Context re-renders all consumers. Use state management libraries for granular updates.
+
+## When to Reach for State Libraries
+
+Built-in hooks cover most cases. Reach for external state management when you have complex cross-component state, need optimistic updates, or require time-travel debugging.

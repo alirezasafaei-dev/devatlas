@@ -1,0 +1,236 @@
+---
+title: "Web Accessibility Fundamentals"
+slug: "web-accessibility-fundamentals"
+summary: "Learn the core principles of web accessibility, WCAG guidelines, semantic HTML, and practical techniques to make your applications inclusive for all users."
+category: "frontend"
+tags:
+  - "accessibility"
+  - "a11y"
+  - "wcag"
+  - "inclusive-design"
+difficulty: "beginner"
+reading_time: 14
+author: "DevAtlas Team"
+published_at: "2026-02-01T00:00:00+00:00"
+related_tools:
+  - "eslint"
+  - "playwright"
+---
+
+## Why Accessibility Matters
+
+Web accessibility (often abbreviated as a11y) ensures that websites and applications are usable by everyone, including people with disabilities. Approximately 15% of the global population experiences some form of disability. Accessible design benefits all users through better usability, clearer content, and improved SEO.
+
+The Web Content Accessibility Guidelines (WCAG) provide the international standard. The current version, WCAG 2.2, defines three conformance levels: A, AA, and AAA. Most organizations target AA compliance.
+
+## The Four Principles of Accessibility
+
+WCAG is built on four foundational principles, known by the acronym POUR:
+
+- **Perceivable**: Information must be presentable in ways users can perceive
+- **Operable**: Interface components must be operable by all users
+- **Understandable**: Information and UI operation must be understandable
+- **Robust**: Content must be robust enough to work with assistive technologies
+
+## Semantic HTML
+
+Using the correct HTML elements is the single most impactful accessibility improvement. Semantic elements convey meaning to assistive technologies without additional effort.
+
+```html
+<!-- Bad: divs used for everything -->
+<div class="header">
+  <div class="nav">
+    <div class="nav-item">Home</div>
+    <div class="nav-item">About</div>
+  </div>
+</div>
+<div class="main">
+  <div class="card">
+    <div class="title">Article Title</div>
+    <div class="content">Article content here</div>
+  </div>
+</div>
+
+<!-- Good: semantic elements -->
+<header>
+  <nav aria-label="Main navigation">
+    <a href="/">Home</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main>
+  <article>
+    <h2>Article Title</h2>
+    <p>Article content here</p>
+  </article>
+</main>
+```
+
+## ARIA Labels and Roles
+
+ARIA (Accessible Rich Internet Applications) attributes bridge gaps where native HTML cannot express the required semantics. Use them sparingly—native elements are always preferred.
+
+```html
+<button aria-label="Close dialog">
+  <svg aria-hidden="true"><!-- X icon --></svg>
+</button>
+
+<div
+  role="status"
+  aria-live="polite"
+>
+  3 items in your cart
+</div>
+
+<nav aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/products">Products</a></li>
+    <li aria-current="page">Current Product</li>
+  </ol>
+</nav>
+```
+
+## Keyboard Navigation
+
+All interactive elements must be accessible via keyboard. Users should be able to navigate with Tab, activate elements with Enter or Space, and dismiss overlays with Escape.
+
+```typescript
+// Manage focus in modals
+function openModal() {
+  const modal = document.getElementById("dialog");
+  const previouslyFocused = document.activeElement;
+
+  modal.setAttribute("aria-hidden", "false");
+  modal.querySelector("button").focus();
+
+  function handleEscape(e: KeyboardEvent) {
+    if (e.key === "Escape") {
+      closeModal();
+      (previouslyFocused as HTMLElement).focus();
+    }
+  }
+
+  modal.addEventListener("keydown", handleEscape);
+}
+
+function closeModal() {
+  const modal = document.getElementById("dialog");
+  modal.setAttribute("aria-hidden", "true");
+}
+```
+
+## Color and Contrast
+
+WCAG requires a minimum contrast ratio of 4.5:1 for normal text and 3:1 for large text. Never convey information through color alone—use icons, patterns, or text labels as well.
+
+```css
+/* Insufficient contrast */
+.text-muted {
+  color: #999999; /* 2.8:1 ratio on white — fails AA */
+}
+
+/* Sufficient contrast */
+.text-muted {
+  color: #595959; /* 7:1 ratio on white — passes AAA */
+}
+
+/* Using patterns in addition to color for data visualization */
+.chart-bar-primary {
+  background-color: #2563eb;
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.1) 2px,
+    rgba(255, 255, 255, 0.1) 4px
+  );
+}
+```
+
+## Forms and Error Handling
+
+Forms need explicit labels, clear error messages, and proper associations between inputs and their descriptions.
+
+```html
+<form>
+  <div class="field">
+    <label for="email">Email address</label>
+    <input
+      id="email"
+      type="email"
+      aria-describedby="email-hint email-error"
+      aria-invalid="true"
+      aria-required="true"
+    />
+    <span id="email-hint">We will never share your email</span>
+    <span id="email-error" role="alert">
+      Please enter a valid email address
+    </span>
+  </div>
+</form>
+```
+
+## Images and Media
+
+Every meaningful image needs alternative text. Decorative images should be hidden from assistive technologies. Videos need captions and transcripts.
+
+```html
+<!-- Meaningful image -->
+<img
+  src="chart.png"
+  alt="Sales increased 25% from Q1 to Q2 2026"
+/>
+
+<!-- Decorative image -->
+<img src="flourish.svg" alt="" role="presentation" />
+
+<!-- Video with captions -->
+<video controls>
+  <source src="tutorial.mp4" type="video/mp4" />
+  <track
+    kind="captions"
+    src="tutorial-captions.vtt"
+    srclang="en"
+    label="English"
+  />
+</video>
+```
+
+## Testing Accessibility
+
+Automated tools catch roughly 30-40% of accessibility issues. Manual testing and assistive technology testing are essential for complete coverage.
+
+- Use axe-core or Lighthouse for automated scans
+- Test keyboard navigation by tabbing through every page
+- Use screen readers (NVDA, VoiceOver) to verify content flow
+- Check color contrast with browser dev tools or dedicated tools
+
+```typescript
+// Playwright accessibility test
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("homepage has no accessibility violations", async ({ page }) => {
+  await page.goto("/");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+```
+
+## Common Mistakes to Avoid
+
+- Missing alt text on informative images
+- Using `<div>` and `<span>` for interactive elements
+- Relying solely on color to convey meaning
+- Skipping heading levels (h1 to h3)
+- Not providing focus indicators for custom components
+- Auto-playing audio or video without user control
+- Using `tabindex` values greater than 0
+
+## Getting Started
+
+Start with semantic HTML, add ARIA only when needed, ensure keyboard access, verify color contrast, and test with real assistive technologies. Accessibility is not a one-time checklist—it is a continuous practice integrated into your development workflow.

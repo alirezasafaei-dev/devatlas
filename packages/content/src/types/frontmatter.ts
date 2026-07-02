@@ -4,7 +4,7 @@ export interface GuideFrontmatter {
   summary: string;
   category: string;
   tags: string[];
-  difficulty?: 'beginner' | 'intermediate' | 'advanced';
+  difficulty?: "beginner" | "intermediate" | "advanced";
   reading_time?: number;
   author?: string;
   published_at?: string;
@@ -20,11 +20,12 @@ export interface ToolFrontmatter {
   category: string;
   tags: string[];
   website?: string;
+  github?: string;
   related_guides?: string[];
   related_tools?: string[];
 }
 
-export type ContentKind = 'guide' | 'tool';
+export type ContentKind = "guide" | "tool";
 
 export interface ParsedContent<T = GuideFrontmatter | ToolFrontmatter> {
   kind: ContentKind;

@@ -20,13 +20,6 @@
   "exclude": [
     "node_modules",
     "dist",
-    "**/*.test.ts",
-    "src/indexer/db-mapper.ts",
-    "src/indexer/relation-indexer.ts",
-    "src/pipeline.ts",
-    "src/pipeline/content-pipeline.ts",
-    "src/validator/**/*.ts",
-    "src/types/guide.ts",
-    "src/types/tool.ts"
+    "**/*.test.ts"
   ]
 }

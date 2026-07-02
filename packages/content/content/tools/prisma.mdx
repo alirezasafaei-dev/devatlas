@@ -1,0 +1,86 @@
+---
+name: "Prisma"
+slug: "prisma"
+description: "Next-generation ORM for TypeScript and JavaScript"
+category: "database"
+tags:
+  - "orm"
+  - "database"
+  - "typescript"
+website: "https://prisma.io"
+related_guides:
+  - "postgresql-performance-tuning"
+---
+
+## What is Prisma?
+
+Prisma is an open-source database toolkit that provides a type-safe ORM for TypeScript and JavaScript applications. It simplifies database access with an intuitive API and automatic migrations.
+
+## Core Features
+
+### Prisma Schema
+
+Define your database schema using a declarative language in `schema.prisma`. The schema serves as the single source of truth for your database structure.
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  posts     Post[]
+  createdAt DateTime @default(now())
+}
+```
+
+### Prisma Client
+
+Auto-generated TypeScript client with full type safety. Query your database with a fluent API that catches errors at compile time.
+
+```typescript
+const user = await prisma.user.create({
+  data: {
+    email: 'user@example.com',
+    name: 'John Doe',
+  },
+  include: {
+    posts: true,
+  },
+});
+```
+
+### Prisma Migrate
+
+Database migration tool that automatically generates SQL from your schema changes. Supports development and production workflows.
+
+```bash
+npx prisma migrate dev --name add-user-table
+npx prisma migrate deploy
+```
+
+### Prisma Studio
+
+Visual database browser and editor. Inspect and modify data directly through a web interface without writing SQL queries.
+
+## Use Cases
+
+- **Type-Safe Database Access**: Eliminate runtime errors with compile-time type checking.
+- **Rapid Prototyping**: Define schema, generate client, and start building immediately.
+- **Data Modeling**: Visualize relationships and constraints in a readable schema format.
+- **Multi-Database Support**: Switch between PostgreSQL, MySQL, SQLite, and others with minimal changes.
+
+## Best Practices
+
+1. Use Prisma Client extensions to add custom logic without modifying generated code.
+2. Implement connection pooling in production environments.
+3. Use `select` and `include` to fetch only necessary data.
+4. Leverage raw SQL for complex queries that Prisma Client cannot express.
+5. Keep migrations in version control for reproducibility.

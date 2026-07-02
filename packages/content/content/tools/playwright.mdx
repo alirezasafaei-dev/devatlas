@@ -1,0 +1,69 @@
+---
+name: "Playwright"
+slug: "playwright"
+description: "End-to-end testing framework for modern web applications"
+category: "testing"
+tags:
+  - "testing"
+  - "e2e"
+  - "browser-automation"
+website: "https://playwright.dev"
+related_guides:
+  - "testing-strategies-for-web-apps"
+---
+
+## What is Playwright?
+
+Playwright is an open-source end-to-end testing framework developed by Microsoft. It enables reliable testing across all modern browsers with automatic waiting, parallel execution, and powerful debugging tools.
+
+## Core Features
+
+### Cross-Browser Support
+
+Test on Chromium, Firefox, and WebKit with a single API. Playwright maintains its own browser binaries, ensuring consistent behavior across environments.
+
+```javascript
+const { chromium, firefox, webkit } = require('playwright');
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto('https://example.com');
+```
+
+### Auto-Waiting
+
+Playwright automatically waits for elements to be ready before performing actions. This eliminates flaky tests caused by timing issues.
+
+### Selectors and Locator API
+
+Find elements using multiple strategies including CSS selectors, text content, and role-based locators.
+
+```typescript
+// By role
+await page.getByRole('button', { name: 'Submit' }).click();
+
+// By text
+await page.getByText('Welcome').isVisible();
+
+// By label
+await page.getByLabel('Email').fill('user@example.com');
+```
+
+### Network Interception
+
+Mock API responses, modify network requests, and simulate different network conditions for comprehensive testing scenarios.
+
+## Use Cases
+
+- **Critical User Flows**: Test sign-up, login, checkout, and other essential paths.
+- **Regression Testing**: Automate repetitive test cases to prevent regressions.
+- **Visual Testing**: Capture screenshots and compare against baselines for visual regression.
+- **Performance Monitoring**: Measure page load times and resource usage.
+
+## Best Practices
+
+1. Use Page Object Model pattern to organize test code and reduce duplication.
+2. Leverage fixtures for reusable setup and teardown logic.
+3. Run tests in parallel across multiple browsers for faster feedback.
+4. Use `test.describe` to group related tests logically.
+5. Integrate with CI/CD pipelines for automated regression testing on every commit.

@@ -1,0 +1,70 @@
+---
+name: "GitHub"
+slug: "github"
+description: "Platform for version control and collaboration using Git"
+category: "devops"
+tags:
+  - "git"
+  - "version-control"
+  - "collaboration"
+website: "https://github.com"
+related_guides:
+  - "git-workflow-masterclass"
+---
+
+## What is GitHub?
+
+GitHub is a cloud-based platform for version control and collaborative software development. Built around Git, it provides developers with tools to manage code changes, review pull requests, track issues, and automate CI/CD workflows.
+
+## Core Features
+
+### Version Control with Git
+
+Git tracks every change made to your codebase, enabling you to revert to previous states, compare changes over time, and collaborate without conflicts.
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git push origin main
+```
+
+### Pull Requests
+
+Pull requests are the primary mechanism for code review. They allow team members to propose changes, discuss implementations, run automated checks, and merge approved code into the main branch.
+
+### Issues and Project Management
+
+GitHub Issues provide a lightweight task tracking system. You can assign issues to team members, set labels, milestones, and link them to pull requests for traceability.
+
+### GitHub Actions
+
+GitHub Actions enables CI/CD pipelines directly within the repository. Workflows are defined in YAML files under `.github/workflows/` and can run tests, build artifacts, deploy applications, and more.
+
+```yaml
+name: CI Pipeline
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - run: npm test
+```
+
+## Use Cases
+
+- **Open Source Projects**: Host public repositories, accept community contributions, and manage releases.
+- **Enterprise Development**: Use private repositories, branch protection rules, and CODEOWNERS for governance.
+- **Learning and Education**: Fork repositories, practice coding, and collaborate on educational content.
+- **DevOps and Automation**: Automate builds, deployments, and dependency updates with GitHub Actions and Dependabot.
+
+## Best Practices
+
+1. Write meaningful commit messages following Conventional Commits.
+2. Use feature branches instead of committing directly to `main`.
+3. Enable branch protection rules for critical branches.
+4. Review pull requests thoroughly before approving merges.
+5. Keep commit history clean with interactive rebase.

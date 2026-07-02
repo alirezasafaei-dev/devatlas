@@ -1,0 +1,191 @@
+---
+name: "MongoDB"
+slug: "mongodb"
+description: "A document-oriented NoSQL database designed for flexibility, scalability, and rapid development"
+category: "database"
+tags:
+  - "nosql"
+  - "database"
+  - "document-store"
+website: "https://mongodb.com"
+related_guides:
+  - "mongodb-for-web-developers"
+---
+
+# MongoDB
+
+MongoDB is a source-available, cross-platform document-oriented database. Instead of storing data in tables with fixed rows and columns (as in relational databases), MongoDB stores data in flexible, JSON-like documents. This document model maps naturally to objects in application code, making development faster and more intuitive.
+
+## Why MongoDB?
+
+Traditional relational databases require rigid schemas upfront. As your application evolves, schema migrations become complex and risky. MongoDB's flexible document model lets you iterate quickly — add new fields, embed related data, and adapt your data structure without downtime.
+
+### Key Benefits
+
+- **Flexible schema**: Store documents with different fields in the same collection
+- **Developer-friendly**: Documents map directly to objects in your programming language
+- **Horizontal scaling**: Distribute data across multiple servers with built-in sharding
+- **Rich query language**: Query by any field, use aggregation pipelines, and perform geospatial queries
+- **High availability**: Replica sets provide automatic failover and data redundancy
+
+## Core Concepts
+
+### Documents and Collections
+
+A **document** is a key-value pair structure (similar to a JSON object) that serves as the basic unit of data. Documents can contain nested objects and arrays.
+
+A **collection** is a group of related documents, analogous to a table in a relational database. Collections do not enforce a schema, so documents in the same collection can have different structures.
+
+```json
+{
+  "_id": "507f1f77bcf86cd799439011",
+  "name": "Ada Lovelace",
+  "email": "ada@example.com",
+  "roles": ["admin", "editor"],
+  "profile": {
+    "bio": "First computer programmer",
+    "website": "https://example.com"
+  },
+  "createdAt": "2024-01-15T10:30:00Z"
+}
+```
+
+### BSON
+
+MongoDB stores documents in BSON (Binary JSON), a binary encoding of JSON-like data. BSON supports additional data types not available in JSON, including `Date`, `ObjectId`, `Binary`, `Decimal128`, and `Int32`.
+
+### ObjectIds
+
+Every MongoDB document has an `_id` field that uniquely identifies it within a collection. If you don't provide one, MongoDB automatically generates an ObjectId — a 12-byte value composed of a timestamp, machine identifier, process identifier, and a counter.
+
+## Querying
+
+### Find Operations
+
+MongoDB provides a rich query language for filtering, projecting, and sorting documents:
+
+```javascript
+// Find all users with age greater than 25
+db.users.find({ age: { $gt: 25 } })
+
+// Find users matching multiple criteria
+db.users.find({
+  age: { $gte: 18 },
+  "profile.bio": { $exists: true },
+  roles: { $in: ["admin", "editor"] }
+})
+
+// Projection: return only name and email
+db.users.find(
+  { status: "active" },
+  { name: 1, email: 1, _id: 0 }
+)
+```
+
+### Aggregation Pipeline
+
+The aggregation pipeline is MongoDB's framework for data transformation and analysis. Documents pass through a sequence of stages, each performing an operation:
+
+```javascript
+db.orders.aggregate([
+  { $match: { status: "completed" } },
+  { $unwind: "$items" },
+  { $group: {
+    _id: "$items.category",
+    totalRevenue: { $sum: "$items.price" },
+    avgQuantity: { $avg: "$items.quantity" }
+  }},
+  { $sort: { totalRevenue: -1 } }
+])
+```
+
+### Indexing
+
+Indexes improve query performance by allowing MongoDB to find documents without scanning the entire collection:
+
+```javascript
+// Single field index
+db.users.createIndex({ email: 1 }, { unique: true })
+
+// Compound index
+db.orders.createIndex({ userId: 1, createdAt: -1 })
+
+// Text index for full-text search
+db.articles.createIndex({ title: "text", body: "text" })
+```
+
+## Data Modeling
+
+### Embedded Documents
+
+When related data is frequently accessed together, embed it within the same document. This avoids expensive joins and keeps related data colocated.
+
+### References
+
+When related data is large, frequently updated, or accessed independently, use references (pointers to documents in other collections) and perform lookups.
+
+### When to Embed vs. Reference
+
+- **Embed** when the data is read together and the sub-document doesn't grow unboundedly
+- **Reference** when the sub-document is large, updated frequently, or accessed independently
+- **Hybrid**: Embed for frequently accessed fields, reference for less common data
+
+## Common Use Cases
+
+### Content Management Systems
+
+Store articles, pages, and media metadata with varying structures. Different content types can have different fields without schema migrations.
+
+### Real-Time Analytics
+
+Aggregate and analyze event data in real time. The aggregation pipeline handles complex transformations without external processing.
+
+### Catalogs and Product Data
+
+Products vary wildly in attributes — a shoe has size and color, a laptop has RAM and processor. MongoDB's flexible schema accommodates all product types in a single collection.
+
+### IoT and Time-Series Data
+
+Ingest and query large volumes of sensor data. MongoDB's horizontal scaling handles high write throughput, and time-series collections optimize storage for chronological data.
+
+## Transactions
+
+MongoDB supports multi-document ACID transactions for operations that must be atomic across multiple documents or collections. Transactions provide all-or-nothing guarantees, just like relational databases.
+
+```javascript
+const session = client.startSession();
+session.startTransaction();
+try {
+  accounts.updateOne({ _id: fromId }, { $inc: { balance: -100 } }, { session });
+  accounts.updateOne({ _id: toId }, { $inc: { balance: 100 } }, { session });
+  await session.commitTransaction();
+} catch (error) {
+  await session.abortTransaction();
+} finally {
+  session.endSession();
+}
+```
+
+## Best Practices
+
+1. **Design your schema around your query patterns**, not your data entities
+2. **Create indexes** for frequently queried fields to avoid collection scans
+3. **Use projection** to return only the fields you need, reducing network overhead
+4. **Set document size limits** thoughtfully — very large documents waste memory and bandwidth
+5. **Use connection pooling** in your application to manage database connections efficiently
+6. **Enable authentication and encryption** in production — never leave MongoDB exposed without security
+7. **Monitor with MongoDB Atlas or mongostat/mongotop** to track performance and identify bottlenecks
+8. **Back up regularly** using Atlas backups or filesystem snapshots with journaling
+
+## Getting Started
+
+Install MongoDB Community Edition or use MongoDB Atlas (the managed cloud service) for a free tier. Connect with the `mongosh` shell or your language's MongoDB driver:
+
+```bash
+mongosh
+use myapp
+db.users.insertOne({ name: "Grace Hopper", email: "grace@example.com" })
+db.users.find()
+```
+
+MongoDB's document model accelerates development by matching the way modern applications think about data. Its flexibility, combined with the power of the aggregation pipeline and horizontal scaling, makes it a compelling choice for a wide range of applications.

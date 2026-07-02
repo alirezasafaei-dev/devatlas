@@ -1,0 +1,66 @@
+---
+name: "Supabase"
+slug: "supabase"
+description: "Open-source Firebase alternative with PostgreSQL and real-time capabilities"
+category: "database"
+tags:
+  - "database"
+  - "backend-as-service"
+  - "postgresql"
+website: "https://supabase.com"
+related_guides:
+  - "nextjs-data-fetching-patterns"
+---
+
+## What is Supabase?
+
+Supabase is an open-source platform that provides a complete backend-as-service solution built on PostgreSQL. It offers a database, authentication, real-time subscriptions, storage, and edge functions.
+
+## Core Features
+
+### PostgreSQL Database
+
+Every Supabase project gets a full PostgreSQL database with Row Level Security (RLS). You can use SQL directly or interact through the auto-generated REST and GraphQL APIs.
+
+```sql
+CREATE TABLE todos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  completed BOOLEAN DEFAULT FALSE,
+  user_id UUID REFERENCES auth.users(id)
+);
+```
+
+### Authentication
+
+Built-in user management with support for email/password, OAuth providers, magic links, and phone authentication. Session management and JWT tokens are handled automatically.
+
+### Real-Time Subscriptions
+
+Subscribe to database changes in real time. Receive inserts, updates, and deletes as they happen through WebSocket connections.
+
+```typescript
+const { data, error } = await supabase
+  .from('todos')
+  .on('INSERT', (payload) => console.log('New todo:', payload))
+  .subscribe();
+```
+
+### Storage
+
+Store and serve files directly from your Supabase project. Files are organized in buckets with access control through policies.
+
+## Use Cases
+
+- **Rapid Prototyping**: Get a full backend running in minutes without infrastructure setup.
+- **Real-Time Applications**: Build collaborative apps, chat systems, and live dashboards.
+- **Authentication Systems**: Implement user management with social login and MFA support.
+- **Media Storage**: Host images, videos, and documents with CDN distribution.
+
+## Best Practices
+
+1. Enable Row Level Security on all tables to protect data at the database level.
+2. Use Supabase policies for fine-grained access control.
+3. Implement database functions for complex business logic.
+4. Use Edge Functions for custom API endpoints and webhooks.
+5. Monitor usage through the Supabase dashboard to optimize queries.

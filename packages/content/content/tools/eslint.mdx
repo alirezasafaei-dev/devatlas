@@ -1,0 +1,71 @@
+---
+name: "ESLint"
+slug: "eslint"
+description: "Pluggable linting utility for JavaScript and TypeScript"
+category: "languages"
+tags:
+  - "linting"
+  - "code-quality"
+  - "javascript"
+website: "https://eslint.org"
+related_guides:
+  - "testing-strategies-for-web-apps"
+---
+
+## What is ESLint?
+
+ESLint is an open-source linting tool for JavaScript and TypeScript that detects problematic patterns, enforces code standards, and helps maintain consistent code quality across projects.
+
+## Core Features
+
+### Rule Configuration
+
+ESLint provides hundreds of built-in rules that can be configured in `eslint.config.js` or `.eslintrc` files. Rules can be set to `off`, `warn`, or `error` severity.
+
+```javascript
+// eslint.config.js
+export default [
+  {
+    rules: {
+      'no-unused-vars': 'error',
+      'no-console': 'warn',
+      'eqeqeq': ['error', 'always'],
+    },
+  },
+];
+```
+
+### Extensible Architecture
+
+ESLint supports plugins that add custom rules for specific frameworks and libraries. Popular plugins include `@typescript-eslint`, `eslint-plugin-react`, and `eslint-plugin-import`.
+
+### Auto-Fix Capability
+
+Many rules support automatic fixes. ESLint can correct formatting and code style issues without manual intervention.
+
+```bash
+# Run ESLint
+npx eslint src/
+
+# Auto-fix issues
+npx eslint src/ --fix
+```
+
+### Formatter Integration
+
+ESLint integrates with Prettier and other formatters to separate linting concerns from formatting concerns. Use `eslint-config-prettier` to disable rules that conflict with Prettier.
+
+## Use Cases
+
+- **Code Review Automation**: Catch common mistakes before code review.
+- **Team Standards Enforcement**: Ensure all contributors follow agreed-upon conventions.
+- **Security Hardening**: Detect potential security vulnerabilities in code patterns.
+- **Accessibility Checking**: Use plugins like `eslint-plugin-jsx-a11y` to enforce accessibility standards.
+
+## Best Practices
+
+1. Start with recommended rule sets and customize incrementally.
+2. Use `--max-warnings` in CI to enforce quality thresholds.
+3. Configure different rules for different file types (tests, configs, source).
+4. Use `eslint-disable` comments sparingly and with clear justification.
+5. Integrate ESLint into pre-commit hooks for early feedback.

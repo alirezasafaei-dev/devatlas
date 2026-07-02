@@ -1,0 +1,235 @@
+---
+title: "Vue 3 Composition API Deep Dive"
+slug: "vue3-composition-api"
+summary: "Understand the Vue 3 Composition API, including reactive state, computed properties, watchers, and composable patterns for clean, maintainable code."
+category: "frontend"
+tags:
+  - "vue3"
+  - "composition-api"
+  - "javascript"
+  - "reactive"
+difficulty: "intermediate"
+reading_time: 16
+author: "DevAtlas Team"
+published_at: "2026-02-01T00:00:00+00:00"
+related_tools:
+  - "eslint"
+  - "playwright"
+---
+
+## Why the Composition API?
+
+Vue 3 introduced the Composition API as an alternative to the Options API. While the Options API organizes code by option type (data, methods, computed, watch), the Composition API organizes code by logical concern. This makes it easier to extract and reuse logic across components.
+
+For complex components with many related pieces of state and logic, the Composition API provides a more flexible and maintainable structure.
+
+## Setting Up a Component
+
+A Composition API component uses `<script setup>` for a cleaner syntax. Reactive state is created with `ref` and `reactive`.
+
+```vue
+<script setup>
+import { ref, reactive, computed } from 'vue'
+
+const count = ref(0)
+const user = reactive({
+  name: 'Alice',
+  email: 'alice@example.com'
+})
+
+const doubledCount = computed(() => count.value * 2)
+
+function increment() {
+  count.value++
+}
+
+function updateName(newName) {
+  user.name = newName
+}
+</script>
+
+<template>
+  <div>
+    <p>Count: {{ count }}</p>
+    <p>Doubled: {{ doubledCount }}</p>
+    <p>User: {{ user.name }}</p>
+    <button @click="increment">Add One</button>
+  </div>
+</template>
+```
+
+## Reactive References vs Reactive Objects
+
+`ref` wraps a single value and requires `.value` access in script but is automatically unwrapped in templates. `reactive` creates a reactive object where properties are directly accessible without `.value`.
+
+```typescript
+import { ref, reactive } from 'vue'
+
+// ref — use .value in script
+const isLoading = ref(false)
+isLoading.value = true
+
+// reactive — direct property access
+const formState = reactive({
+  username: '',
+  password: '',
+  errors: []
+})
+
+formState.username = 'john_doe'
+formState.errors.push('Invalid email')
+```
+
+**Rule of thumb**: Use `ref` for primitive values and `reactive` for objects with multiple related properties.
+
+## Watchers and Side Effects
+
+Watchers let you respond to state changes. They are useful for making API calls, logging, or triggering animations when specific values change.
+
+```vue
+<script setup>
+import { ref, watch, watchEffect } from 'vue'
+
+const searchQuery = ref('')
+const results = ref([])
+
+// Watch a single ref
+watch(searchQuery, async (newQuery, oldQuery) => {
+  if (newQuery.length < 3) {
+    results.value = []
+    return
+  }
+  const res = await fetch(`/api/search?q=${encodeURIComponent(newQuery)}`)
+  results.value = await res.json()
+})
+
+// watchEffect runs automatically on dependency changes
+watchEffect(() => {
+  document.title = `Search: ${searchQuery.value}`
+})
+</script>
+```
+
+## Composables
+
+Composables are functions that encapsulate reusable stateful logic. They follow a naming convention starting with `use` and return reactive state and methods.
+
+```typescript
+// composables/useFetch.ts
+import { ref, watchEffect } from 'vue'
+
+export function useFetch(url) {
+  const data = ref(null)
+  const error = ref(null)
+  const loading = ref(true)
+
+  async function fetchData() {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await fetch(url.value || url)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      data.value = await res.json()
+    } catch (err) {
+      error.value = err.message
+    } finally {
+      loading.value = false
+    }
+  }
+
+  if (typeof url === 'object' && url.value !== undefined) {
+    watchEffect(fetchData)
+  } else {
+    fetchData()
+  }
+
+  return { data, error, loading, refetch: fetchData }
+}
+```
+
+```vue
+<script setup>
+import { useFetch } from '@/composables/useFetch'
+
+const { data: posts, loading, error } = useFetch('/api/posts')
+</script>
+
+<template>
+  <div v-if="loading">Loading...</div>
+  <div v-else-if="error">{{ error }}</div>
+  <ul v-else>
+    <li v-for="post in posts" :key="post.id">{{ post.title }}</li>
+  </ul>
+</template>
+```
+
+## Lifecycle Hooks
+
+The Composition API provides lifecycle hooks as functions that are called at specific stages of a component's lifecycle.
+
+```vue
+<script setup>
+import { onMounted, onUpdated, onUnmounted } from 'vue'
+
+onMounted(() => {
+  console.log('Component mounted')
+  window.addEventListener('resize', handleResize)
+})
+
+onUpdated(() => {
+  console.log('Component re-rendered')
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
+
+function handleResize() {
+  console.log('Window resized')
+}
+</script>
+```
+
+## Provide and Inject
+
+For passing data deep through the component tree without prop drilling, use `provide` and `inject`.
+
+```vue
+<!-- Parent.vue -->
+<script setup>
+import { provide, ref } from 'vue'
+
+const theme = ref('dark')
+provide('theme', theme)
+
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+}
+
+provide('toggleTheme', toggleTheme)
+</script>
+```
+
+```vue
+<!-- DeepChild.vue -->
+<script setup>
+import { inject } from 'vue'
+
+const theme = inject('theme')
+const toggleTheme = inject('toggleTheme')
+</script>
+
+<template>
+  <div :class="theme">
+    <button @click="toggleTheme">Toggle Theme</button>
+  </div>
+</template>
+```
+
+## Best Practices
+
+- Extract related logic into composables rather than mixing concerns
+- Use `ref` for most state; reserve `reactive` for form objects or grouped data
+- Always clean up side effects in `onUnmounted`
+- Prefer `watchEffect` for automatic dependency tracking over explicit `watch`
+- Keep composables pure and testable by avoiding direct DOM access

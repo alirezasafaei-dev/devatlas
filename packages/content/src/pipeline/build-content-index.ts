@@ -1,12 +1,45 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from "node:crypto";
 
-import { indexGuide, indexTool, buildSearchDocument, buildRelations } from '../indexer/index.js';
-import { loadContent } from '../loader/index.js';
+import {
+  indexGuide,
+  indexTool,
+  buildSearchDocument,
+  buildRelations,
+} from "../indexer/index.js";
+import { loadContent } from "../loader/index.js";
 import type {
-  Guide, Tool, Category, Tag, GuideTag, ToolTag,
-  ContentRelation, SearchDocument, GuideFrontmatter,
-  ToolFrontmatter, ParsedContent, ContentType,
-} from '../types/index.js';
+  Guide,
+  Tool,
+  Category,
+  Tag,
+  GuideTag,
+  ToolTag,
+  ContentRelation,
+  SearchDocument,
+  GuideFrontmatter,
+  ToolFrontmatter,
+  ParsedContent,
+  ContentType,
+} from "../types/index.js";
+
+const CATEGORY_DISPLAY_NAMES: Record<string, string> = {
+  frontend: "Frontend",
+  backend: "Backend",
+  devops: "DevOps",
+  database: "Database",
+  security: "Security",
+  "ai-ml": "AI/ML",
+  cloud: "Cloud",
+  testing: "Testing",
+  mobile: "Mobile",
+  languages: "Languages & Frameworks",
+};
+
+function categoryDisplayName(slug: string): string {
+  return (
+    CATEGORY_DISPLAY_NAMES[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1)
+  );
+}
 
 export interface ContentIndex {
   guides: Guide[];
@@ -19,12 +52,18 @@ export interface ContentIndex {
   searchDocuments: SearchDocument[];
 }
 
-export async function buildContentIndex(contentDir: string): Promise<ContentIndex> {
+export async function buildContentIndex(
+  contentDir: string,
+): Promise<ContentIndex> {
   const { parsed, errors } = await loadContent(contentDir);
 
   if (errors.length > 0) {
-    console.warn(`[content-pipeline] ${errors.length} file(s) failed to parse:`);
-    errors.forEach((e) => console.warn(`  - ${e.filePath}: ${e.error.message}`));
+    console.warn(
+      `[content-pipeline] ${errors.length} file(s) failed to parse:`,
+    );
+    errors.forEach((e) =>
+      console.warn(`  - ${e.filePath}: ${e.error.message}`),
+    );
   }
 
   // Collect unique categories and tags
@@ -38,8 +77,8 @@ export async function buildContentIndex(contentDir: string): Promise<ContentInde
       categoryMap.set(fm.category, {
         id: randomUUID(),
         slug: fm.category,
-        name: fm.category,
-        description: '',
+        name: categoryDisplayName(fm.category),
+        description: "",
       });
     }
 
@@ -61,10 +100,13 @@ export async function buildContentIndex(contentDir: string): Promise<ContentInde
     const fm = item.frontmatter as GuideFrontmatter & ToolFrontmatter;
     const categoryId = categoryMap.get(fm.category)?.id ?? null;
 
-    if (item.kind === 'guide') {
-      const guide = indexGuide(item as ParsedContent<GuideFrontmatter>, categoryId);
+    if (item.kind === "guide") {
+      const guide = indexGuide(
+        item as ParsedContent<GuideFrontmatter>,
+        categoryId,
+      );
       guides.push(guide);
-      slugToIdMap.set(guide.slug, { id: guide.id, type: 'guide' });
+      slugToIdMap.set(guide.slug, { id: guide.id, type: "guide" });
 
       for (const tag of fm.tags ?? []) {
         const tagId = tagMap.get(tag)?.id;
@@ -72,12 +114,15 @@ export async function buildContentIndex(contentDir: string): Promise<ContentInde
       }
 
       searchDocuments.push(
-        buildSearchDocument(guide, 'guide', fm.tags ?? [], fm.category),
+        buildSearchDocument(guide, "guide", fm.tags ?? [], fm.category),
       );
     } else {
-      const tool = indexTool(item as ParsedContent<ToolFrontmatter>, categoryId);
+      const tool = indexTool(
+        item as ParsedContent<ToolFrontmatter>,
+        categoryId,
+      );
       tools.push(tool);
-      slugToIdMap.set(tool.slug, { id: tool.id, type: 'tool' });
+      slugToIdMap.set(tool.slug, { id: tool.id, type: "tool" });
 
       for (const tag of fm.tags ?? []) {
         const tagId = tagMap.get(tag)?.id;
@@ -85,7 +130,7 @@ export async function buildContentIndex(contentDir: string): Promise<ContentInde
       }
 
       searchDocuments.push(
-        buildSearchDocument(tool, 'tool', fm.tags ?? [], fm.category),
+        buildSearchDocument(tool, "tool", fm.tags ?? [], fm.category),
       );
     }
   }
@@ -96,7 +141,8 @@ export async function buildContentIndex(contentDir: string): Promise<ContentInde
     relations.push(
       ...buildRelations({
         sourceType: item.kind as ContentType,
-        sourceSlug: (item.frontmatter as GuideFrontmatter & ToolFrontmatter).slug,
+        sourceSlug: (item.frontmatter as GuideFrontmatter & ToolFrontmatter)
+          .slug,
         frontmatter: item.frontmatter,
         slugToIdMap,
       }),

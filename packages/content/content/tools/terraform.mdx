@@ -1,0 +1,176 @@
+---
+name: "Terraform"
+slug: "terraform"
+description: "An infrastructure-as-code tool for provisioning and managing cloud resources across multiple providers"
+category: "devops"
+tags:
+  - "iac"
+  - "infrastructure"
+  - "cloud"
+website: "https://terraform.io"
+related_guides:
+  - "terraform-infrastructure-as-code"
+---
+
+# Terraform
+
+Terraform is an open-source infrastructure-as-code (IaC) tool created by HashiCorp. It enables you to define, provision, and manage cloud infrastructure across multiple providers using declarative configuration files. Instead of clicking through cloud consoles or writing custom scripts, you describe your desired infrastructure state and Terraform builds it.
+
+## Why Terraform?
+
+Managing infrastructure manually leads to configuration drift, undocumented changes, and environment inconsistencies. Terraform solves these problems by treating infrastructure as code — versionable, reviewable, and repeatable.
+
+### Key Benefits
+
+- **Provider agnostic**: Works with AWS, Azure, Google Cloud, DigitalOcean, Cloudflare, and hundreds of other providers
+- **Declarative approach**: You describe what you want; Terraform determines the steps to achieve it
+- **Execution planning**: Shows you a plan before making any changes, so you know exactly what will happen
+- **Resource graph**: Automatically determines dependencies and creates resources in the correct order
+- **State management**: Tracks the current state of your infrastructure and plans changes accordingly
+
+## Core Concepts
+
+### HCL (HashiCorp Configuration Language)
+
+Terraform configurations are written in HCL, a human-readable language designed for infrastructure. Files use the `.tf` extension and support variables, functions, and logical expressions.
+
+```hcl
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+  required_version = ">= 1.5.0"
+}
+
+provider "aws" {
+  region = "us-east-1"
+}
+
+resource "aws_instance" "web" {
+  ami           = "ami-0c55b159cbfafe1f0"
+  instance_type = "t3.micro"
+
+  tags = {
+    Name = "web-server"
+  }
+}
+```
+
+### Providers
+
+Providers are plugins that interact with cloud platforms, SaaS providers, and other APIs. Each provider defines the resource types and data sources it supports. You declare which providers your configuration uses in a `terraform` block.
+
+### Resources
+
+Resources are the most important element in Terraform. Each resource block describes one or more infrastructure objects — virtual machines, networks, databases, DNS entries, and more.
+
+### Data Sources
+
+Data sources allow you to query information from your infrastructure without creating anything. For example, look up the latest Amazon Linux AMI or retrieve the current IP address of your VPC.
+
+```hcl
+data "aws_ami" "latest" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+}
+```
+
+## Workflow
+
+### Initialize
+
+Run `terraform init` to download provider plugins, set up the backend, and initialize the working directory. You must run this before any other Terraform command.
+
+### Plan
+
+Run `terraform plan` to preview the changes Terraform will make. This shows you exactly which resources will be created, modified, or destroyed — without actually making any changes.
+
+### Apply
+
+Run `terraform apply` to execute the changes described in your plan. Terraform will prompt you for confirmation unless you pass `-auto-approve`.
+
+### Destroy
+
+Run `terraform destroy` to tear down all infrastructure managed by the current configuration. Use this carefully in production environments.
+
+## State Management
+
+Terraform maintains a state file (`terraform.tfstate`) that maps your configuration to real-world resources. This state is critical — it enables Terraform to know what exists and what needs to change.
+
+### Remote State
+
+Store state files remotely for team collaboration and security. Options include:
+
+- **Amazon S3** with DynamoDB locking
+- **Azure Blob Storage** with state locking
+- **Google Cloud Storage** with state locking
+- **Terraform Cloud** (managed by HashiCorp)
+
+### State Locking
+
+Concurrent Terraform runs can corrupt state. Remote backends support locking to prevent two people from running Terraform simultaneously against the same state.
+
+## Modules
+
+Modules are reusable, encapsulated Terraform configurations. Think of them as functions for infrastructure. You can create modules for common patterns — a VPC, a Kubernetes cluster, a database — and use them across projects.
+
+```hcl
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "5.0.0"
+
+  name = "my-vpc"
+  cidr = "10.0.0.0/16"
+
+  azs             = ["us-east-1a", "us-east-1b", "us-east-1c"]
+  private_subnets = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
+  public_subnets  = ["10.0.101.0/24", "10.0.102.0/24", "10.0.103.0/24"]
+}
+```
+
+## Workspaces
+
+Workspaces allow you to manage multiple state files with the same configuration. Use different workspaces for staging, production, or regional deployments without duplicating your Terraform code.
+
+## Best Practices
+
+1. **Use remote state** with locking to enable team collaboration
+2. **Store secrets securely** using HashiCorp Vault, AWS Secrets Manager, or encrypted variables — never commit secrets to version control
+3. **Version your providers** to prevent unexpected breaking changes
+4. **Organize with modules** to keep configurations DRY and maintainable
+5. **Use terraform plan** before every apply to review changes
+6. **Tag everything** to track costs and ownership
+7. **Test your Terraform** with tools like Terratest for automated infrastructure validation
+8. **Separate environments** using different directories or workspaces, not just variable overrides
+
+## Common Use Cases
+
+### Cloud Infrastructure Provisioning
+
+Define your entire cloud stack — VPCs, subnets, load balancers, databases, compute instances — as code and deploy it with a single command.
+
+### Multi-Cloud Deployments
+
+Use different provider blocks to manage resources across multiple cloud providers from a single configuration, avoiding vendor lock-in.
+
+### Disaster Recovery
+
+Keep your infrastructure in version control. In a disaster, rebuild your entire environment from code in minutes rather than hours.
+
+### Compliance and Governance
+
+Codify security policies and compliance requirements. Every change goes through code review and plan review before deployment.
+
+## Getting Started
+
+Install Terraform and configure your first provider. Create a `main.tf` file, run `terraform init`, then `terraform plan` to see what would change.
+
+Terraform brings reliability, repeatability, and collaboration to infrastructure management. Once adopted, teams rarely go back to manual provisioning.

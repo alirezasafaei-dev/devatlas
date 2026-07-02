@@ -1,0 +1,167 @@
+---
+name: "PostgreSQL"
+slug: "postgresql"
+description: "A powerful, open-source object-relational database system known for reliability, feature richness, and performance"
+category: "database"
+tags:
+  - "database"
+  - "sql"
+  - "relational"
+website: "https://postgresql.org"
+related_guides:
+  - "postgresql-performance-tuning"
+---
+
+# PostgreSQL
+
+PostgreSQL is an advanced, open-source relational database management system (RDBMS) with over 35 years of active development. It has earned a strong reputation for reliability, feature robustness, performance, and standards compliance. PostgreSQL is the default database for many major platforms and frameworks.
+
+## Why PostgreSQL?
+
+PostgreSQL offers a feature set that rivals commercial databases while remaining completely free and open-source. It handles complex queries, massive datasets, and concurrent workloads with ease, making it suitable for everything from web applications to data warehousing.
+
+### Key Capabilities
+
+- **Standards compliance**: Implements the SQL standard more thoroughly than most other databases
+- **ACID compliance**: Guarantees transaction integrity with atomicity, consistency, isolation, and durability
+- **MVCC (Multi-Version Concurrency Control)**: Readers don't block writers and writers don't block readers
+- **Extensibility**: Add custom types, functions, operators, and extensions without modifying the core
+- **JSON/JSONB support**: Native document storage alongside relational data, enabling hybrid workloads
+- **Full-text search**: Built-in text search capabilities without requiring external tools
+
+## Core Features
+
+### Data Types
+
+PostgreSQL supports an extensive range of native data types:
+
+- **Standard types**: `INTEGER`, `BIGINT`, `SERIAL`, `BOOLEAN`, `CHAR`, `VARCHAR`, `TEXT`, `DATE`, `TIMESTAMP`
+- **Numeric precision**: `NUMERIC` and `DECIMAL` for exact decimal arithmetic
+- **JSON**: `JSON` and `JSONB` for storing and querying document data; JSONB supports indexing
+- **Arrays**: Native array columns with powerful query operators
+- **Geometric types**: `POINT`, `LINE`, `POLYGON`, `CIRCLE` for spatial data
+- **UUID**: Native UUID generation and storage
+- **Range types**: `INT4RANGE`, `TSRANGE`, `DATERANGE` for representing value ranges
+
+### Indexing
+
+PostgreSQL provides multiple index types for different query patterns:
+
+- **B-tree**: The default index, ideal for equality and range queries
+- **Hash**: Optimized for equality comparisons
+- **GiST**: Generalized Search Tree for geometric data and full-text search
+- **GIN**: Generalized Inverted Index for composite values like arrays and JSONB
+- **BRIN**: Block Range Index for very large tables with natural ordering
+
+### Transactions and Concurrency
+
+PostgreSQL uses MVCC to handle concurrent access efficiently. Each transaction sees a snapshot of the database at the time the transaction began. This eliminates most locking issues and enables high throughput for mixed read-write workloads.
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+```
+
+### Views and Materialized Views
+
+Views provide virtual tables based on query results. Materialized views store the results physically and can be refreshed on demand, combining the convenience of views with the performance of pre-computed data.
+
+```sql
+CREATE MATERIALIZED VIEW monthly_sales AS
+SELECT
+    date_trunc('month', order_date) AS month,
+    SUM(amount) AS total_sales
+FROM orders
+GROUP BY 1
+WITH DATA;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY monthly_sales;
+```
+
+## Common Use Cases
+
+### Web Application Backend
+
+PostgreSQL is the go-to database for web applications built with Django, Rails, Laravel, Next.js, and virtually every major framework. Its reliability and feature set make it suitable for applications of any scale.
+
+### Geospatial Applications
+
+With the PostGIS extension, PostgreSQL becomes a full-featured geospatial database. Store, query, and analyze geographic data with SQL — find nearby locations, calculate distances, and perform spatial joins.
+
+### Data Warehousing and Analytics
+
+PostgreSQL handles analytical queries over large datasets efficiently. Window functions, CTEs, and materialized views enable complex reporting without external analytics tools.
+
+### Time-Series Data
+
+While not a dedicated time-series database, PostgreSQL handles time-series workloads well with table partitioning, BRIN indexes, and the TimescaleDB extension.
+
+## Extensions
+
+PostgreSQL's extensibility is one of its greatest strengths. Popular extensions include:
+
+- **PostGIS**: Geospatial data support
+- **TimescaleDB**: Time-series data optimization
+- **pg_trgm**: Trigram-based fuzzy text search
+- **pg_stat_statements**: Query performance analysis
+- **Citus**: Distributed PostgreSQL for multi-tenant applications
+- **pgvector**: Vector similarity search for AI/ML applications
+
+## Performance Tuning
+
+### Connection Management
+
+Use connection pooling (PgBouncer or Pgpool-II) to manage database connections efficiently. PostgreSQL forks a new process per connection, so unbounded connections consume significant memory.
+
+### Query Optimization
+
+Enable `EXPLAIN ANALYZE` to understand query execution plans. Identify slow queries, missing indexes, and suboptimal join strategies. Regularly review `pg_stat_statements` for the most impactful queries.
+
+### Configuration Tuning
+
+Key parameters to tune based on your workload:
+
+- **shared_buffers**: Typically 25% of system memory
+- **work_mem**: Memory for sort and hash operations; increase for complex queries
+- **effective_cache_size**: Estimate of available OS cache for the query planner
+- **maintenance_work_mem**: Memory for VACUUM and index creation
+
+### Partitioning
+
+Partition large tables by range, list, or hash to improve query performance and maintenance operations. PostgreSQL supports declarative partitioning natively.
+
+## Backup and Recovery
+
+PostgreSQL supports multiple backup strategies:
+
+- **pg_dump**: Logical backup of individual databases
+- **pg_dumpall**: Backup of all databases and global objects
+- **pg_basebackup**: Physical backup for point-in-time recovery
+- **WAL archiving**: Continuous archiving for incremental backups and disaster recovery
+
+## Best Practices
+
+1. **Always use transactions** for multi-statement operations that must be atomic
+2. **Normalize your schema** but denormalize strategically for read-heavy workloads
+3. **Add indexes** on columns used in WHERE, JOIN, and ORDER BY clauses
+4. **VACUUM regularly** to reclaim space from updated or deleted rows
+5. **Monitor with pg_stat** views to understand database usage patterns
+6. **Use connection pooling** in production to avoid connection exhaustion
+7. **Test backups** regularly by restoring to a separate environment
+8. **Keep statistics updated** with ANALYZE for the query planner to make optimal choices
+
+## Getting Started
+
+PostgreSQL runs on every major platform. Install it via your package manager, Docker, or download from the official website. Connect using `psql`, the command-line client, or any language-specific driver.
+
+```bash
+createdb myapp
+psql myapp
+CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT UNIQUE);
+INSERT INTO users (name, email) VALUES ('Ada', 'ada@example.com');
+SELECT * FROM users;
+```
+
+PostgreSQL is a battle-tested, feature-rich database that scales from embedded applications to large-scale distributed systems. Its combination of standards compliance, extensibility, and performance makes it an excellent choice for virtually any data storage need.

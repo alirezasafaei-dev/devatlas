@@ -1,0 +1,160 @@
+---
+name: "GitHub Copilot"
+slug: "github-copilot"
+description: "An AI-powered code completion tool that suggests code and entire functions in real time as you type"
+category: "ai-ml"
+tags:
+  - "ai"
+  - "code-completion"
+  - "productivity"
+website: "https://github.com/features/copilot"
+related_guides:
+  - "typescript-advanced-patterns"
+---
+
+# GitHub Copilot
+
+GitHub Copilot is an AI pair programmer developed by GitHub and OpenAI. It analyzes the context of your code — including comments, function names, imports, and surrounding code — to generate relevant suggestions in real time. Copilot works directly in your editor, turning natural language prompts and partial code into complete, functional implementations.
+
+## Why GitHub Copilot?
+
+Writing boilerplate code, remembering API signatures, and solving well-documented patterns consume time that could be spent on architecture and problem-solving. Copilot accelerates development by handling the mechanical aspects of coding while you focus on design decisions and business logic.
+
+### Key Benefits
+
+- **Faster code writing**: Generate entire functions, classes, and test cases from a comment or function signature
+- **Reduced context switching**: Get relevant suggestions without leaving your editor to search documentation
+- **Learning accelerator**: Discover new APIs, patterns, and idioms by seeing how Copilot approaches problems
+- **Multi-language support**: Works across dozens of programming languages, frameworks, and libraries
+- **Chat interface**: Ask questions, explain code, debug errors, and generate code through natural conversation
+
+## How Copilot Works
+
+### Inline Suggestions
+
+As you type, Copilot analyzes the current file, open tabs, and project context to suggest completions. Accept a suggestion with `Tab` or cycle through alternatives with `Alt+]` / `Option+]`.
+
+```typescript
+// Write a comment describing what you want, and Copilot generates the implementation
+// Calculate the distance between two GPS coordinates using the Haversine formula
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+```
+
+### Copilot Chat
+
+The chat interface allows conversational interaction with Copilot. Ask it to explain code, generate tests, refactor functions, fix bugs, or write documentation. Chat understands your current file and selection, providing contextually relevant responses.
+
+### Copilot for Pull Requests
+
+Copilot can generate pull request summaries, review changes, and suggest improvements. It reads the diff and produces descriptions that help reviewers understand the changes quickly.
+
+## Practical Use Cases
+
+### Test Generation
+
+Generate comprehensive test suites from implementation code. Copilot understands testing frameworks and can create unit tests, integration tests, and edge cases.
+
+```typescript
+// Copilot generates tests based on the function signature and implementation
+describe('calculateDistance', () => {
+  it('should return 0 for identical coordinates', () => {
+    expect(calculateDistance(0, 0, 0, 0)).toBe(0);
+  });
+
+  it('should calculate distance between known cities', () => {
+    const paris = { lat: 48.8566, lon: 2.3522 };
+    const london = { lat: 51.5074, lon: -0.1278 };
+    const distance = calculateDistance(paris.lat, paris.lon, london.lat, london.lon);
+    expect(distance).toBeCloseTo(343.5, 0);
+  });
+});
+```
+
+### API Implementation
+
+Describe the endpoint you need in a comment, and Copilot generates the route handler, validation, error handling, and response formatting:
+
+```typescript
+// POST /api/users - Create a new user with email validation
+// Returns 201 with user object or 400 with validation errors
+app.post('/api/users', async (req: Request, res: Response) => {
+  const { email, name, password } = req.body;
+
+  if (!email || !name || !password) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+
+  const existingUser = await db.user.findUnique({ where: { email } });
+  if (existingUser) {
+    return res.status(409).json({ error: 'Email already in use' });
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 12);
+  const user = await db.user.create({
+    data: { email, name, password: hashedPassword },
+  });
+
+  return res.status(201).json({ id: user.id, email: user.email, name: user.name });
+});
+```
+
+### Refactoring
+
+Select existing code and ask Copilot to refactor it — extract functions, apply design patterns, improve readability, or optimize for performance.
+
+### Documentation
+
+Copilot generates JSDoc comments, README sections, API documentation, and inline comments that accurately describe what the code does.
+
+## Best Practices
+
+### Writing Effective Promotions
+
+1. **Be specific about the language and framework**: "Create a React component using TypeScript and Tailwind CSS"
+2. **Include constraints**: "Write a function that handles errors gracefully and returns a Result type"
+3. **Provide context**: Open relevant files so Copilot can see your project's patterns and conventions
+4. **Use comments as prompts**: Write a descriptive comment before a function to guide Copilot's implementation
+
+### Maximizing Copilot's Value
+
+1. **Review all suggestions carefully** — Copilot generates plausible code that may contain subtle bugs
+2. **Verify security-sensitive code** — authentication, authorization, and input validation require human review
+3. **Keep your codebase clean** — well-organized code with descriptive names helps Copilot generate better suggestions
+4. **Use it for learning** — examine how Copilot approaches problems to discover new patterns and APIs
+5. **Combine with linters and type checkers** — catch issues that Copilot might introduce
+
+### What Copilot Excels At
+
+- Boilerplate code and repetitive patterns
+- Standard CRUD operations and API endpoints
+- Unit test generation
+- Code translation between languages
+- Documenting existing code
+- Explaining complex code blocks
+
+### Where to Be Cautious
+
+- Security-critical code (authentication, encryption, input validation)
+- Complex business logic that requires deep domain knowledge
+- Performance-critical algorithms that need careful optimization
+- Code that interacts with external services and has strict requirements
+
+## Limitations
+
+Copilot is a powerful tool, not a replacement for understanding. It generates statistically likely code based on patterns it has seen, which means it can produce incorrect, inefficient, or insecure suggestions. Always review generated code with the same scrutiny you would apply to code from a junior developer.
+
+## Getting Started
+
+Install the GitHub Copilot extension for your editor (VS Code, JetBrains, Neovim, and more). Sign in with your GitHub account and start typing — suggestions appear automatically.
+
+GitHub Copilot represents a shift in how developers write code. By offloading mechanical tasks to AI, developers can focus on what matters most: solving problems, designing systems, and building products.

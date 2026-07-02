@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID } from "node:crypto";
 
-import type { Tool, ParsedContent, ToolFrontmatter } from '../types/index.js';
+import type { Tool, ParsedContent, ToolFrontmatter } from "../types/index.js";
 
 export function indexTool(
   parsed: ParsedContent<ToolFrontmatter>,
@@ -14,7 +14,7 @@ export function indexTool(
     name: frontmatter.name,
     description: frontmatter.description,
     website: frontmatter.website ?? null,
-    github: null,
+    github: frontmatter.github ?? null,
     category_id: categoryId,
     popularity_score: 0,
     created_at: new Date(),

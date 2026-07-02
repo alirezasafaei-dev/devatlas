@@ -1,0 +1,77 @@
+---
+name: "Vercel"
+slug: "vercel"
+description: "Cloud platform for frontend frameworks and serverless functions"
+category: "cloud"
+tags:
+  - "deployment"
+  - "hosting"
+  - "serverless"
+website: "https://vercel.com"
+related_guides:
+  - "nextjs-data-fetching-patterns"
+---
+
+## What is Vercel?
+
+Vercel is a cloud deployment platform optimized for frontend frameworks, especially Next.js. It provides instant deployments, automatic preview environments, and edge network distribution for optimal performance.
+
+## Core Features
+
+### Instant Deployments
+
+Push to your Git repository and Vercel automatically deploys your application. Every commit generates a unique preview URL, making it easy to share and review changes before merging.
+
+### Serverless Functions
+
+Vercel supports serverless functions that scale automatically with demand. Write backend logic in your frontend codebase without managing infrastructure.
+
+```javascript
+// api/hello.js
+export default function handler(req, res) {
+  res.status(200).json({ message: 'Hello, World!' });
+}
+```
+
+### Edge Network
+
+Your application is distributed globally across Vercel's edge network. Static assets and server-rendered pages are cached at edge locations for minimal latency.
+
+### Automatic HTTPS
+
+Vercel automatically provisions and renews SSL certificates for custom domains, ensuring secure connections without configuration.
+
+## Use Cases
+
+- **Static Sites**: Deploy blogs, documentation, and marketing pages with zero configuration.
+- **Full-Stack Applications**: Combine frontend frameworks with serverless functions and databases.
+- **E-Commerce**: Leverage ISR (Incremental Static Regeneration) for product pages that update without full rebuilds.
+- **Jamstack Applications**: Build fast, secure sites that scale with traffic spikes.
+
+## Configuration Example
+
+```json
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    }
+  ]
+}
+```
+
+## Best Practices
+
+1. Use environment variables for sensitive configuration instead of hardcoding values.
+2. Enable preview deployments for pull requests to catch issues early.
+3. Monitor analytics and web vitals through the Vercel dashboard.
+4. Use Edge Functions for latency-sensitive operations.
+5. Leverage ISR for content-heavy pages that need periodic updates.

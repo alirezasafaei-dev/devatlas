@@ -1,0 +1,131 @@
+---
+name: "Docker"
+slug: "docker"
+description: "A platform for building, sharing, and running applications in lightweight, portable containers"
+category: "devops"
+tags:
+  - "containers"
+  - "docker"
+  - "deployment"
+website: "https://docker.com"
+related_guides:
+  - "docker-masterclass"
+---
+
+# Docker
+
+Docker is an open platform for developing, shipping, and running applications. It separates your applications from your infrastructure so you can deliver software quickly. By packaging applications and their dependencies into standardized units called containers, Docker eliminates the "it works on my machine" problem.
+
+## Why Docker?
+
+Traditional deployment models require configuring each server individually, managing dependencies manually, and debugging environment-specific issues. Docker solves this by encapsulating the entire runtime environment — code, runtime, libraries, and system tools — into a single, portable image.
+
+### Key Benefits
+
+- **Consistency**: Every environment (dev, staging, production) runs identically
+- **Isolation**: Applications run in sandboxed containers without conflicting dependencies
+- **Speed**: Containers start in seconds, compared to minutes for virtual machines
+- **Portability**: Run on any system that supports Docker — your laptop, a cloud VM, or a Kubernetes cluster
+- **Efficiency**: Containers share the host OS kernel, consuming far fewer resources than full VMs
+
+## Core Concepts
+
+### Images and Containers
+
+A **Docker image** is a read-only template containing instructions for creating a container. A **container** is a runnable instance of an image. You can create many containers from the same image, each running independently.
+
+### Dockerfile
+
+A `Dockerfile` is a text file containing sequential instructions for building an image. Each instruction creates a layer in the image, and Docker caches these layers to speed up subsequent builds.
+
+```dockerfile
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+### Docker Compose
+
+Docker Compose is a tool for defining and running multi-container applications. Using a `docker-compose.yml` file, you can configure all your services, networks, and volumes in one declarative file.
+
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+```
+
+## Common Use Cases
+
+### Local Development
+
+Spin up a complete development environment with databases, caches, and message brokers in seconds. No more installing PostgreSQL or Redis on your machine — just add them to your compose file.
+
+### Microservices Architecture
+
+Each microservice gets its own container with its own dependencies. Services communicate over Docker networks, enabling polyglot architectures where different services use different languages and frameworks.
+
+### CI/CD Pipelines
+
+Use Docker images in your CI/CD pipelines to ensure builds happen in reproducible environments. Build once, test everywhere, deploy with confidence.
+
+### Legacy Application Modernization
+
+Containerize legacy applications without rewriting them. Docker can package older applications running on outdated stacks and run them alongside modern services.
+
+## Docker Networking
+
+Docker provides several network drivers to control how containers communicate:
+
+- **bridge**: The default network driver for single-host communication
+- **host**: Removes network isolation between the container and the host
+- **overlay**: Enables communication between containers across multiple Docker hosts
+- **none**: Disables all networking for a container
+
+## Best Practices
+
+1. **Use multi-stage builds** to reduce final image size by separating build-time and runtime dependencies
+2. **Minimize layers** by combining related `RUN` commands and cleaning up in the same layer
+3. **Use `.dockerignore`** to exclude unnecessary files from the build context
+4. **Run as non-root** by creating a dedicated user in your Dockerfile
+5. **Use specific image tags** instead of `latest` to ensure reproducible builds
+6. **Scan images for vulnerabilities** using tools like Docker Scout or Trivy
+7. **Keep containers ephemeral** — never store persistent data inside a container
+
+## Getting Started
+
+Install Docker Desktop for your platform and run your first container:
+
+```bash
+docker run hello-world
+```
+
+Build an image from your project:
+
+```bash
+docker build -t my-app:1.0 .
+```
+
+Run your application:
+
+```bash
+docker run -d -p 3000:3000 my-app:1.0
+```
+
+Docker transforms how teams build and deploy software. By mastering containers, you gain a portable, repeatable deployment model that works across every environment.
