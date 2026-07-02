@@ -1,7 +1,7 @@
 # Scripts Reference
 
 > DevAtlas Platform — Canonical script definitions for all packages.
-> Last updated: 1405/02/03 (2026-04-23)
+> Last updated: 2026-07-02
 
 ---
 
@@ -52,16 +52,16 @@ pnpm search:smoke -- --api http://127.0.0.1:3001 --query React
 pnpm search:smoke -- --api http://127.0.0.1:3001 --pipeline
 
 # run content ingestion first, then health/search smoke
-CONTENT_DIR=./packages/content/src/__tests__/fixtures pnpm search:smoke -- --api http://127.0.0.1:3001 --ingest-pipeline --require-positive
+CONTENT_DIR=./packages/content/content pnpm search:smoke -- --api http://127.0.0.1:3001 --ingest-pipeline --require-positive
 
 # canonical local ingest smoke with default fixture content
 pnpm ingest:smoke -- --api http://127.0.0.1:3001
 
 # staging data rehearsal (backup/restore is dry-run by default)
-pnpm staging:data -- --api https://staging.devatlas.ir --content-dir ./packages/content/src/__tests__/fixtures
+pnpm staging:data -- --api https://staging.devatlas.ir --content-dir ./packages/content/content
 
 # full staging readiness drill (deploy + data rehearsal)
-pnpm staging:readiness -- --sync-remote --smoke-query React --content-dir ./packages/content/src/__tests__/fixtures
+pnpm staging:readiness -- --sync-remote --smoke-query React --content-dir ./packages/content/content
 ```
 
 Deployment flags:
@@ -69,7 +69,7 @@ Deployment flags:
 - `--api <url>`: API base URL (default `http://127.0.0.1:3001` or `API_BASE_URL`)
 - `--app-base-url <url>`: base URL injected into API jobs during `--ingest-pipeline` (default `APP_BASE_URL` or `--api`)
 - `--query <text>`: search text to execute (default `React`)
-- `--content-dir <path>`: content root for `--ingest-pipeline` (default `CONTENT_DIR` or `./packages/content/src/__tests__/fixtures`)
+- `--content-dir <path>`: content root for `--ingest-pipeline` (default `CONTENT_DIR` or `./packages/content/content`)
 - `--require-positive`: enforce `search.total > 0` in smoke result
 - `--pipeline`: runs `pnpm --filter @devatlas/api search:reindex` and validates machine-readable summary
 - `--ingest-pipeline`: runs `pnpm --filter @devatlas/api content:ingest` and validates machine-readable summary before smoke checks
@@ -78,7 +78,7 @@ Deployment flags:
 `staging:data` flags:
 
 - `--api <url>`: API base URL for smoke checks (default `https://staging.devatlas.ir`)
-- `--content-dir <path>`: content directory for canonical `db:seed` (default `CONTENT_DIR` or `./packages/content/src/__tests__/fixtures`)
+- `--content-dir <path>`: content directory for canonical `db:seed` (default `CONTENT_DIR` or `./packages/content/content`)
 - `--backup-file <path>`: override backup file path (default `./tmp/devatlas-staging-data-<timestamp>.sql`)
 - `--execute-backup-restore`: run real backup/restore instead of dry-run for those two steps
 - `--skip-seed`: skip `db:seed`
@@ -179,6 +179,7 @@ Deployment flags:
 | `test:watch` | `vitest`                                   | Run tests in watch mode        |
 | `test:cov`   | `vitest run --coverage`                    | Run tests with coverage        |
 | `typecheck`  | `tsc --noEmit`                             | Type-check without emitting    |
+| `start:local` | `ts-node --project tsconfig.json src/main.ts` | Start API server locally via ts-node |
 
 ### Database Scripts (Drizzle)
 

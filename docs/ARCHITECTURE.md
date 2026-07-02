@@ -133,6 +133,11 @@ Current App Router entries under `apps/web/app`:
 - `/guides/[slug]` → `apps/web/app/guides/[slug]/page.tsx`
 - `/tools` → `apps/web/app/tools/page.tsx`
 - `/tools/[slug]` → `apps/web/app/tools/[slug]/page.tsx`
+- `/categories` → `apps/web/app/categories/page.tsx`
+- `/categories/[slug]` → `apps/web/app/categories/[slug]/page.tsx`
+- `/tags` → `apps/web/app/tags/page.tsx`
+- `/tags/[slug]` → `apps/web/app/tags/[slug]/page.tsx`
+- `/search` → `apps/web/app/search/page.tsx`
 
 Guide and tool detail pages now pull AI summaries through the shared API client and render them as a separate summary block above the main detail content.
 
@@ -145,6 +150,10 @@ Guide and tool detail pages now pull AI summaries through the shared API client 
 - `guides`
 - `search`
 - `tools`
+- `categories`
+- `tags`
+- `content-relations`
+- `ai`
 
 ### Web Data Flow
 
@@ -156,10 +165,22 @@ Typical flow:
 
 - `@devatlas/api-client` — generated/typed client package surface
 - `@devatlas/config` — shared config package
-- `@devatlas/content` — content pipeline utilities
+- `@devatlas/content` — content pipeline: MDX parsing, indexing, search document building, category/tag resolution
 - `@devatlas/types` — shared enums and contracts used by API and web
 - `@devatlas/ui` — reusable UI primitives/components
 - `@devatlas/utils` — shared utility helpers
+
+## Content Pipeline
+
+Content flows from MDX files through the content package into the database:
+
+1. MDX files in `packages/content/content/` (guides/ and tools/ subdirectories)
+2. `@devatlas/content` parses frontmatter via Zod schemas, builds search documents and relations
+3. `apps/api/src/scripts/ingest-content.ts` upserts parsed content into PostgreSQL
+4. `apps/api/src/scripts/reindex-search.ts` rebuilds search_documents from DB state
+
+The ingestion is destructive-then-rebuild: it deletes rows not in the import set, then upserts.
+Category names are mapped to human-readable display names (e.g., "ai-ml" → "AI/ML").
 
 ## Current Repo Risks
 

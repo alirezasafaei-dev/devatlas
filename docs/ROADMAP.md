@@ -124,6 +124,11 @@
   - ingest خروجی `@devatlas/content` را در جداول `guides/tools`, `content_relations`, `search_documents` sync می کند
   - ingest حالا summary ماشین خوان `{"event":"content-ingest-complete","summary":...}` برای smoke/ops منتشر می کند
   - integration test نزدیک این flow در `apps/api/src/scripts/ingest-content.spec.ts` اضافه شده و در صورت وجود `TEST_DATABASE_URL` این مسیر را تا API/search validate می کند
+- محتوای production (22 راهنما + 15 ابزار) به صورت MDX در `packages/content/content/` commit شده
+- Category display names human-readable شدند (مثلاً "ai-ml" → "AI/ML")
+- Tool schema از `github` field پشتیبانی می‌کند
+- Dead code از packages/content حذف شد (8 فایل)
+- Integration test برای محتوای کامل production اضافه شد
 - معیار پذیرش:
   - داده جدید بدون دستکاری دستی در DB وارد سیستم شود
   - پس از ingest، داده در API و search قابل مشاهده باشد
@@ -150,6 +155,10 @@
 - `search:reindex` در API یک خروجی سازگار با observability تولید می‌کند:
   - `{"event":"search-reindex-complete","summary":{"guides":<n>,"tools":<m>,"total":<n+m>}}`
 - برای smoke/staging validation اسکریپت های canonical `pnpm search:smoke` و `pnpm ingest:smoke` در سطح root اضافه شدند (موارد `--api`, `--query`, `--pipeline`, `--ingest-pipeline`, `--content-dir`).
+- Error boundaries پیام عمومی به کاربر نشان می‌دهند (نه error خام)
+- Loading skeleton برای صفحات جزئیات (guide/tool [slug]) بهبود یافت
+- Type assertions ناامن در tag/category slug fetchers اصلاح شد
+- NaN guards به getNumberSearchParam اضافه شد
 
 ### 2.3 تثبیت contracts بین API و Web
 - بازبینی routeها و DTOهای consumer-facing برای `guides`, `tools`, `categories`, `search`

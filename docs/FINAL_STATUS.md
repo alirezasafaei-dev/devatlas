@@ -1,13 +1,13 @@
 # DevAtlas Final Status Report
 
-**Updated**: 2026-06-30
-**Status**: Production Deployed, Content Seeded, Pending Content Ingestion on VPS
+**Updated**: 2026-07-02
+**Status**: Production Deployed, Content Ingested Locally, Ready for VPS Sync
 
 ---
 
 ## Executive Summary
 
-DevAtlas platform is **deployed and operational** on production (`devatlas.ir`). The API, Web, database, SSL, and Nginx are all running. 22 guides + 15 tools have been created locally and rsynced to VPS. Content ingestion into PostgreSQL and search reindexing remain to be executed on the VPS.
+DevAtlas platform is **deployed and operational** on production (`devatlas.ir`). The API, Web, database, SSL, and Nginx are all running. 22 guides + 15 tools have been committed to the repo as MDX content. Content ingestion works locally. Content needs to be synced to VPS and ingested there.
 
 ---
 
@@ -50,7 +50,7 @@ DevAtlas platform is **deployed and operational** on production (`devatlas.ir`).
 - Web: `devatlas.ir` (port 3020, Nginx → HTTPS)
 - API: `api.devatlas.ir` (port 3021, Nginx → HTTPS)
 - SSL: Let's Encrypt via certbot (expires 2026-09-29)
-- Database: PostgreSQL `devatlas` on VPS, 22 guides + 15 tools ingested
+- Database: PostgreSQL `devatlas` on VPS
 - DNS: Arvan Cloud nameservers (`g.ns.arvancdn.ir`, `o.ns.arvancdn.ir`)
 
 ---
@@ -67,8 +67,8 @@ DevAtlas platform is **deployed and operational** on production (`devatlas.ir`).
 - PM2 startup — configured with systemd
 
 ### ⏳ Pending on VPS
-- Content ingestion from MDX → PostgreSQL (22 guides + 15 tools rsynced)
-- Search reindexing after content ingestion
+- Content ingestion from MDX → PostgreSQL: `rsync -avz packages/content/content/ <vps>:~/devatlas/packages/content/content/` then `CONTENT_DIR=./packages/content/content pnpm --filter @devatlas/api content:ingest`
+- Search reindexing: `pnpm --filter @devatlas/api search:reindex`
 - `pm2 startup` + `pm2 save` persistence
 
 ---
@@ -76,10 +76,45 @@ DevAtlas platform is **deployed and operational** on production (`devatlas.ir`).
 ## Content Status
 
 ### Guides (22)
-git-workflow-masterclass, react-hooks-deep-dive, postgresql-performance-tuning, linux-command-line-essentials, rest-vs-graphql, css-grid-flexbox-complete, nodejs-security-best-practices, testing-strategies-for-web-apps, kubernetes-for-developers, nextjs-data-fetching-patterns, terraform-infrastructure-as-code, vue3-composition-api, redis-caching-patterns, ci-cd-pipeline-design, web-accessibility-fundamentals
+1. aws-cloud-fundamentals
+2. ci-cd-pipeline-design
+3. css-grid-flexbox-complete
+4. docker-masterclass
+5. flutter-mobile-development
+6. git-workflow-masterclass
+7. kubernetes-for-developers
+8. linux-command-line-essentials
+9. machine-learning-with-tensorflow
+10. mongodb-for-web-developers
+11. nextjs-data-fetching-patterns
+12. nodejs-security-best-practices
+13. postgresql-performance-tuning
+14. python-data-science-essentials
+15. react-hooks-deep-dive
+16. redis-caching-patterns
+17. rest-vs-graphql
+18. terraform-infrastructure-as-code
+19. testing-strategies-for-web-apps
+20. typescript-advanced-patterns
+21. vue3-composition-api
+22. web-accessibility-fundamentals
 
 ### Tools (15)
-github, vercel, prisma, redis, eslint, figma, supabase, playwright + 7 original tools
+1. docker
+2. eslint
+3. figma
+4. github-copilot
+5. github
+6. kubernetes
+7. mongodb
+8. playwright
+9. postgresql
+10. prisma
+11. redis
+12. supabase
+13. tailwind-css
+14. terraform
+15. vercel
 
 ### Categories (10)
 Frontend, Backend, DevOps, Database, Security, AI/ML, Cloud, Testing, Mobile, Languages/Frameworks
@@ -92,7 +127,7 @@ Frontend, Backend, DevOps, Database, Security, AI/ML, Cloud, Testing, Mobile, La
 ```bash
 pnpm lint              # ✅ PASSED - 8 packages
 pnpm typecheck         # ✅ PASSED - 8 packages
-pnpm test              # ✅ PASSED - 75 API tests, 144+ Web tests
+pnpm test              # ✅ PASSED - 75 API tests, 144 Web tests
 pnpm build             # ✅ PASSED - All packages build successfully
 ```
 
@@ -183,11 +218,21 @@ pnpm ingest:smoke --api https://api.devatlas.ir --content-dir ./packages/content
 
 ## Next Steps
 
-1. **Run content ingestion on VPS** (22 guides + 15 tools in MDX, need `content:ingest` CLI)
-2. **Run search reindex** (`search:reindex` CLI or `POST /api/v1/search/reindex`)
-3. **Verify production smoke tests** with real content
-4. **Monitor** production performance and errors
-5. **Content expansion** — add more guides/tools per roadmap
+1. **Sync content to VPS**: `rsync -avz packages/content/content/ <vps>:~/devatlas/packages/content/content/`
+2. **Run ingestion on VPS**: `CONTENT_DIR=./packages/content/content pnpm --filter @devatlas/api content:ingest`
+3. **Run search reindex on VPS**: `pnpm --filter @devatlas/api search:reindex`
+4. **Verify production smoke tests**
+5. **Monitor** production performance and errors
+
+---
+
+## Recent Improvements (2026-07-02)
+
+- 22 guides + 15 tools MDX content committed to repo
+- Content pipeline: category display names, github field for tools
+- Web UI: title deduplication, error boundaries, loading skeletons, type safety, Link migration, NaN guards
+- Dead code cleanup (8 files removed from packages/content)
+- Integration test for full production content
 
 ---
 

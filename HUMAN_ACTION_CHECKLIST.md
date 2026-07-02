@@ -134,10 +134,19 @@
   - Test content parsing locally
 
 - [ ] **Execute content ingestion**
-  - Run: `CONTENT_DIR=<path> pnpm --filter @devatlas/api content:ingest`
-  - Verify content appears in API responses
-  - Run: `pnpm --filter @devatlas/api search:reindex`
-  - Test search functionality with production content
+  - `rsync -avz packages/content/content/ <vps-user>@<vps-host>:~/devatlas/packages/content/content/`
+  - Verify: `ssh <vps> ls ~/devatlas/packages/content/content/guides/ | wc -l` should show 22
+
+- [ ] **Execute content ingestion on VPS**
+  - `CONTENT_DIR=./packages/content/content pnpm --filter @devatlas/api content:ingest`
+  - Verify: output includes `{"event":"content-ingest-complete","summary":{"categories":10,"tags":101,"guides":22,"tools":15,...}}`
+
+- [ ] **Run search reindex on VPS**
+  - `pnpm --filter @devatlas/api search:reindex`
+  - Verify: output includes `{"event":"search-reindex-complete","summary":{"guides":22,"tools":15,"total":37}}`
+
+- [ ] **Verify production smoke tests**
+  - `pnpm search:smoke --api https://api.devatlas.ir --query React --require-positive`
 
 ### 11. Performance Optimization
 - [ ] **Configure CDN** (if applicable)
