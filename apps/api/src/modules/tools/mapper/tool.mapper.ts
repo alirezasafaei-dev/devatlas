@@ -4,9 +4,12 @@ import {
   type Tool,
   type ToolSummary,
   type ToolWithRelations,
-} from '@devatlas/types';
+} from "@devatlas/types";
 
-import type { ToolRecord, ToolWithRelations as ToolRowWithRelations } from '../tools.repository';
+import type {
+  ToolRecord,
+  ToolWithRelations as ToolRowWithRelations,
+} from "../tools.repository";
 
 export class ToolMapper {
   static toDomain(entity: ToolRecord | ToolRowWithRelations): Tool {
@@ -14,21 +17,24 @@ export class ToolMapper {
       id: entity.id,
       slug: entity.slug,
       name: entity.name,
-      description: entity.description ?? '',
+      description: entity.description ?? "",
       website: entity.website ?? null,
       github: entity.github ?? null,
       categoryId: entity.categoryId,
       popularityScore: entity.popularity,
       status: entity.active ? ToolStatus.ACTIVE : ToolStatus.ARCHIVED,
-      createdAt: entity.createdAt.toISOString(),
-      updatedAt: entity.updatedAt.toISOString(),
+      createdAt: entity.createdAt?.toISOString?.() ?? new Date().toISOString(),
+      updatedAt: entity.updatedAt?.toISOString?.() ?? new Date().toISOString(),
     };
   }
 
   static toSummary(entity: ToolRowWithRelations): ToolSummary {
     return {
       ...ToolMapper.toDomain(entity),
-      category: ToolMapper.toCategoryPreview(entity.category, entity.categoryId),
+      category: ToolMapper.toCategoryPreview(
+        entity.category,
+        entity.categoryId,
+      ),
       tags: entity.tags.map((tag) => ({
         id: tag.id,
         slug: tag.slug,
@@ -45,28 +51,34 @@ export class ToolMapper {
         id: tag.id,
         slug: tag.slug,
         name: tag.name,
-        createdAt: tag.createdAt.toISOString(),
-        updatedAt: tag.updatedAt.toISOString(),
+        createdAt: tag.createdAt?.toISOString?.() ?? new Date().toISOString(),
+        updatedAt: tag.updatedAt?.toISOString?.() ?? new Date().toISOString(),
       })),
     };
   }
 
-  private static toCategory(category: ToolRowWithRelations['category'], fallbackId: string): Category {
+  private static toCategory(
+    category: ToolRowWithRelations["category"],
+    fallbackId: string,
+  ): Category {
     return {
       id: category?.id ?? fallbackId,
-      slug: category?.slug ?? '',
-      name: category?.name ?? '',
+      slug: category?.slug ?? "",
+      name: category?.name ?? "",
       description: category?.icon ?? null,
-      createdAt: category?.createdAt.toISOString() ?? '',
-      updatedAt: category?.updatedAt.toISOString() ?? '',
+      createdAt: category?.createdAt.toISOString() ?? "",
+      updatedAt: category?.updatedAt.toISOString() ?? "",
     };
   }
 
-  private static toCategoryPreview(category: ToolRowWithRelations['category'], fallbackId: string) {
+  private static toCategoryPreview(
+    category: ToolRowWithRelations["category"],
+    fallbackId: string,
+  ) {
     return {
       id: category?.id ?? fallbackId,
-      slug: category?.slug ?? '',
-      name: category?.name ?? '',
+      slug: category?.slug ?? "",
+      name: category?.name ?? "",
     };
   }
 }
