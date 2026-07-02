@@ -12,10 +12,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tools",
-  description: "Explore vetted developer tools with category context and quick metadata.",
+  description:
+    "Explore vetted developer tools with category context and quick metadata.",
   openGraph: {
-    title: "Tools - DevAtlas",
-    description: "Explore vetted developer tools with category context and quick metadata.",
+    title: "Tools",
+    description:
+      "Explore vetted developer tools with category context and quick metadata.",
   },
 };
 

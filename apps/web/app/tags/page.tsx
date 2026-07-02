@@ -1,19 +1,19 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
-import { AppPageShell } from '../../components/layout/app-page-shell';
-import { ContentPageSection } from '../../components/layout/content-page-section';
-import { Pagination } from '../../features/guides/components/pagination';
-import { getTags } from '../../features/tags/api/get-tags';
-import { TagsList } from '../../features/tags/components/tags-list';
+import { AppPageShell } from "../../components/layout/app-page-shell";
+import { ContentPageSection } from "../../components/layout/content-page-section";
+import { Pagination } from "../../features/guides/components/pagination";
+import { getTags } from "../../features/tags/api/get-tags";
+import { TagsList } from "../../features/tags/components/tags-list";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: 'Tags',
-  description: 'Browse all tags used to categorize content on DevAtlas.',
+  title: "Tags",
+  description: "Browse all tags used to categorize content on DevAtlas.",
   openGraph: {
-    title: 'Tags - DevAtlas',
-    description: 'Browse all tags used to categorize content on DevAtlas.',
+    title: "Tags",
+    description: "Browse all tags used to categorize content on DevAtlas.",
   },
 };
 
@@ -32,9 +32,12 @@ const emptyMeta = {
 
 export default async function TagsPage({ searchParams }: TagsPageProps) {
   const params = await searchParams;
-  const page = Number(params['page'] || '1');
+  const page = Number(params["page"] || "1");
 
-  let response: { data: Awaited<ReturnType<typeof getTags>>['data']; meta: typeof emptyMeta } = { data: [], meta: emptyMeta };
+  let response: {
+    data: Awaited<ReturnType<typeof getTags>>["data"];
+    meta: typeof emptyMeta;
+  } = { data: [], meta: emptyMeta };
 
   try {
     response = await getTags({ page, limit: 50 });

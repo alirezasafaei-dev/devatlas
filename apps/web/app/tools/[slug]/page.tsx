@@ -1,40 +1,42 @@
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { AppPageShell } from '../../../components/layout/app-page-shell';
-import { getAiSummary } from '../../../features/ai/api/get-ai-summary';
-import { getRelatedTools } from '../../../features/tools/api/get-related-tools';
-import { getToolBySlug } from '../../../features/tools/api/get-tool-by-slug';
-import { ToolDetailContent } from '../../../features/tools/components/tool-detail-content';
+import { AppPageShell } from "../../../components/layout/app-page-shell";
+import { getAiSummary } from "../../../features/ai/api/get-ai-summary";
+import { getRelatedTools } from "../../../features/tools/api/get-related-tools";
+import { getToolBySlug } from "../../../features/tools/api/get-tool-by-slug";
+import { ToolDetailContent } from "../../../features/tools/components/tool-detail-content";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ToolPageProps): Promise<Metadata> {
   const { slug } = await params;
 
   try {
     const tool = await getToolBySlug(slug);
     return {
-      title: `${tool.name} - DevAtlas`,
+      title: tool.name,
       description: tool.description || `Explore ${tool.name} on DevAtlas.`,
       openGraph: {
         title: tool.name,
         description: tool.description || `Explore ${tool.name} on DevAtlas.`,
-        type: 'article',
+        type: "article",
       },
       twitter: {
-        card: 'summary',
+        card: "summary",
         title: tool.name,
         description: tool.description || `Explore ${tool.name} on DevAtlas.`,
       },
     };
   } catch {
     return {
-      title: 'Tool Not Found - DevAtlas',
+      title: "Tool Not Found",
     };
   }
 }
@@ -50,12 +52,12 @@ export default async function ToolPage({ params }: ToolPageProps) {
     tool = await getToolBySlug(slug);
     [related, summary] = await Promise.all([
       getRelatedTools(tool.id),
-      getAiSummary('tool', slug).catch(() => null),
+      getAiSummary("tool", slug).catch(() => null),
     ]);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    const message = error instanceof Error ? error.message : "Unknown error";
 
-    if (message.includes('API error 404') || message.includes('404')) {
+    if (message.includes("API error 404") || message.includes("404")) {
       notFound();
     }
 

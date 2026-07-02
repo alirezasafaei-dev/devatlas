@@ -16,6 +16,7 @@
     "search:reindex": "ts-node --project tsconfig.json src/scripts/reindex-search.ts",
     "search:verify": "vitest run --passWithNoTests --config vitest.config.ts src/modules/search/__tests__/search.service.spec.ts src/modules/search/__tests__/search-indexing.service.spec.ts src/modules/__tests__/api-contract.spec.ts",
     "start": "node dist/main.js",
+    "start:local": "ts-node --project tsconfig.json src/main.ts",
     "test": "vitest run --passWithNoTests --config vitest.config.ts",
     "typecheck": "tsc --noEmit"
   },

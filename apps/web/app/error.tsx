@@ -1,18 +1,23 @@
-'use client';
+"use client";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function GlobalError({
+  error: _error,
+  reset,
+}: GlobalErrorProps) {
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-4 text-center">
       <div className="space-y-4">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral-500">DevAtlas</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-neutral-500">
+          DevAtlas
+        </p>
         <h1 className="text-3xl font-bold">Something went wrong</h1>
         <p className="text-neutral-600 dark:text-neutral-400">
-          {error.message || 'The page could not be rendered right now.'}
+          Something went wrong. Please try again later.
         </p>
         <button
           type="button"

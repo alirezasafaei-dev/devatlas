@@ -11,10 +11,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Categories",
-  description: "Content domains used to organize guides and tools across the platform.",
+  description:
+    "Content domains used to organize guides and tools across the platform.",
   openGraph: {
-    title: "Categories - DevAtlas",
-    description: "Content domains used to organize guides and tools across the platform.",
+    title: "Categories",
+    description:
+      "Content domains used to organize guides and tools across the platform.",
   },
 };
 

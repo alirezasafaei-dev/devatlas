@@ -46,7 +46,7 @@ describe("getNumberSearchParam", () => {
   });
 
   it("returns fallback for non-numeric string", () => {
-    expect(getNumberSearchParam({ page: "abc" }, "page", 10)).toBeNaN();
+    expect(getNumberSearchParam({ page: "abc" }, "page", 10)).toBe(10);
   });
 
   it("returns fallback for empty string", () => {

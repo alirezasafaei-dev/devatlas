@@ -1,7 +1,13 @@
-import type { CategoryListItem, CategoryListParams, GuideListParams, TagListItem, ToolListParams } from '@devatlas/types';
+import type {
+  CategoryListItem,
+  CategoryListParams,
+  GuideListParams,
+  TagListItem,
+  ToolListParams,
+} from "@devatlas/types";
 
-import { getCategories } from '../features/categories/api/get-categories';
-import { getTags } from '../features/tags/api/get-tags';
+import { getCategories } from "../features/categories/api/get-categories";
+import { getTags } from "../features/tags/api/get-tags";
 
 type SearchParamValue = string | string[] | undefined;
 export type SearchParams = Record<string, SearchParamValue>;
@@ -27,14 +33,29 @@ export async function getTaxonomyFilters() {
   };
 }
 
-export function getSingleSearchParam(params: SearchParams, key: string): string | undefined {
+export function getSingleSearchParam(
+  params: SearchParams,
+  key: string,
+): string | undefined {
   const value = params[key];
-  return typeof value === 'string' ? value : undefined;
+  return typeof value === "string" ? value : undefined;
 }
 
-export function getNumberSearchParam(params: SearchParams, key: string, fallback: number): number {
+export function getNumberSearchParam(
+  params: SearchParams,
+  key: string,
+  fallback: number,
+  options?: { min?: number; max?: number },
+): number {
   const value = getSingleSearchParam(params, key);
-  return value ? Number(value) : fallback;
+  if (!value) return fallback;
+
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+
+  const min = options?.min ?? 1;
+  const max = options?.max ?? 1000;
+  return Math.min(Math.max(Math.floor(parsed), min), max);
 }
 
 export function buildTaxonomyFilterGroups(
@@ -43,16 +64,16 @@ export function buildTaxonomyFilterGroups(
 ): TaxonomyFilterGroup[] {
   return [
     {
-      key: 'categorySlug',
-      label: 'Category',
+      key: "categorySlug",
+      label: "Category",
       options: categories.map((category) => ({
         label: category.name,
         value: category.slug,
       })),
     },
     {
-      key: 'tagSlug',
-      label: 'Tag',
+      key: "tagSlug",
+      label: "Tag",
       options: tags.map((tag) => ({
         label: tag.name,
         value: tag.slug,
@@ -63,31 +84,45 @@ export function buildTaxonomyFilterGroups(
 
 export function parseGuideListParams(params: SearchParams): GuideListParams {
   return {
-    page: getNumberSearchParam(params, 'page', 1),
-    limit: getNumberSearchParam(params, 'limit', 12),
-    categorySlug: getSingleSearchParam(params, 'categorySlug'),
-    tagSlug: getSingleSearchParam(params, 'tagSlug'),
-    difficulty: getSingleSearchParam(params, 'difficulty') as GuideListParams['difficulty'] | undefined,
-    search: getSingleSearchParam(params, 'search'),
-    sortBy: (getSingleSearchParam(params, 'sortBy') as GuideListParams['sortBy'] | undefined) ?? 'createdAt',
-    sortOrder: (getSingleSearchParam(params, 'sortOrder') as GuideListParams['sortOrder'] | undefined) ?? 'desc',
+    page: getNumberSearchParam(params, "page", 1, { min: 1, max: 1000 }),
+    limit: getNumberSearchParam(params, "limit", 12, { min: 1, max: 100 }),
+    categorySlug: getSingleSearchParam(params, "categorySlug"),
+    tagSlug: getSingleSearchParam(params, "tagSlug"),
+    difficulty: getSingleSearchParam(params, "difficulty") as
+      | GuideListParams["difficulty"]
+      | undefined,
+    search: getSingleSearchParam(params, "search"),
+    sortBy:
+      (getSingleSearchParam(params, "sortBy") as
+        | GuideListParams["sortBy"]
+        | undefined) ?? "createdAt",
+    sortOrder:
+      (getSingleSearchParam(params, "sortOrder") as
+        | GuideListParams["sortOrder"]
+        | undefined) ?? "desc",
   };
 }
 
 export function parseToolListParams(params: SearchParams): ToolListParams {
   return {
-    page: getNumberSearchParam(params, 'page', 1),
-    limit: getNumberSearchParam(params, 'limit', 12),
-    categorySlug: getSingleSearchParam(params, 'categorySlug'),
-    tagSlug: getSingleSearchParam(params, 'tagSlug'),
-    tier: getSingleSearchParam(params, 'tier') as ToolListParams['tier'] | undefined,
-    price: getSingleSearchParam(params, 'price') as ToolListParams['price'] | undefined,
+    page: getNumberSearchParam(params, "page", 1, { min: 1, max: 1000 }),
+    limit: getNumberSearchParam(params, "limit", 12, { min: 1, max: 100 }),
+    categorySlug: getSingleSearchParam(params, "categorySlug"),
+    tagSlug: getSingleSearchParam(params, "tagSlug"),
+    tier: getSingleSearchParam(params, "tier") as
+      | ToolListParams["tier"]
+      | undefined,
+    price: getSingleSearchParam(params, "price") as
+      | ToolListParams["price"]
+      | undefined,
   };
 }
 
-export function parseCategoryListParams(params: SearchParams): CategoryListParams {
+export function parseCategoryListParams(
+  params: SearchParams,
+): CategoryListParams {
   return {
-    page: getNumberSearchParam(params, 'page', 1),
-    limit: getNumberSearchParam(params, 'limit', 12),
+    page: getNumberSearchParam(params, "page", 1, { min: 1, max: 1000 }),
+    limit: getNumberSearchParam(params, "limit", 12, { min: 1, max: 100 }),
   };
 }

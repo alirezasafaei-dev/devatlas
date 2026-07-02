@@ -1,6 +1,9 @@
 import { Container } from "@devatlas/ui";
 import Link from "next/link";
 
+const API_BASE_URL =
+  process.env["NEXT_PUBLIC_API_BASE_URL"] ?? "https://api.devatlas.ir";
+
 const footerLinks = [
   {
     title: "Content",
@@ -15,8 +18,8 @@ const footerLinks = [
     title: "Platform",
     links: [
       { href: "/search", label: "Search" },
-      { href: "https://api.devatlas.ir/api/v1/health/ready", label: "API Status" },
-      { href: "https://api.devatlas.ir", label: "API Docs" },
+      { href: `${API_BASE_URL}/api/v1/health/ready`, label: "API Status" },
+      { href: API_BASE_URL, label: "API Docs" },
     ],
   },
 ];
@@ -29,7 +32,10 @@ export function SiteFooter(): React.JSX.Element {
       <Container className="py-10">
         <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3">
           <div className="sm:col-span-2">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold">
+            <Link
+              href="/"
+              className="flex items-center gap-2 text-lg font-bold"
+            >
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-foreground text-[10px] font-bold text-background">
                 DA
               </span>

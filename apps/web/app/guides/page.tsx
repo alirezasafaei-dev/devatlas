@@ -12,10 +12,12 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Guides",
-  description: "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
+  description:
+    "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
   openGraph: {
-    title: "Guides - DevAtlas",
-    description: "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
+    title: "Guides",
+    description:
+      "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
   },
 };
 
