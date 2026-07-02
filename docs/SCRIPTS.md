@@ -39,8 +39,40 @@
 | `agent:preflight` | `node scripts/agent-preflight.mjs` | Combined readiness: doctor + network mode + VPS/env baseline; quick next command suggestion |
 | `agent:vps`     | `node scripts/vps-audit.mjs` | Audit VPS reachability and deploy-readiness (host/key/remote script checks) |
 | `deploy:staging` | `node scripts/deploy/staging-release.mjs` | Run the repo-driven staging deploy helper over SSH |
+| `deploy:production` | `bash scripts/deploy/production-deploy.sh` | Production deploy with interactive confirmation |
+| `deploy` | `bash scripts/deploy/deploy.sh` | **One-command production deploy** (full pipeline: lint, build, rsync, migrate, ingest, restart PM2) |
+| `deploy:status` | `bash scripts/deploy/check-vps.sh` | Check VPS health (PM2, ports, API, web) |
+| `deploy:status:full` | `bash scripts/deploy/check-vps.sh --full` | Detailed VPS check (includes content counts, SSL, releases) |
+| `deploy:content` | `bash scripts/deploy/sync-content.sh` | Sync MDX content to VPS, ingest, reindex search |
 | `staging:data` | `node scripts/staging-data-rehearsal.mjs` | Run staging data lifecycle rehearsal: backup, seed, smoke, rollback-plan, restore |
 | `staging:readiness` | `node scripts/staging-readiness.mjs` | Run staging deploy + optional staging data lifecycle rehearsal in one command |
+
+### Deployment Scripts Detail
+
+#### `deploy` — One-Command Production Deploy
+```bash
+pnpm deploy                          # full deploy
+pnpm deploy -- --skip-build          # skip local build
+pnpm deploy -- --skip-content        # skip content ingest
+pnpm deploy -- --skip-migrate        # skip DB migrations
+pnpm deploy -- --dry-run             # show what would happen
+pnpm deploy -- --status              # check VPS status only
+```
+
+Flow: pre-flight checks → lint → typecheck → test → build → rsync → VPS install → VPS build → static assets → DB migrate → content ingest → search reindex → PM2 restart → health checks → cleanup.
+
+#### `deploy:content` — Content Sync
+```bash
+pnpm deploy:content                  # rsync + ingest + reindex
+pnpm deploy:content -- --sync-only   # just rsync files
+pnpm deploy:content -- --ingest-only # just ingest + reindex
+```
+
+#### `deploy:status` — Health Check
+```bash
+pnpm deploy:status       # summary
+pnpm deploy:status:full  # includes DB counts, SSL, releases
+```
 
 Examples:
 
