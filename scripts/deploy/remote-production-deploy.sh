@@ -87,6 +87,9 @@ success "Dependencies installed"
 
 # Build
 log "Building applications..."
+if [ -f "$SHARED_DIR/env/web.env" ]; then
+  export $(cat "$SHARED_DIR/env/web.env" | xargs)
+fi
 pnpm build
 
 # Copy static assets for Next.js standalone mode

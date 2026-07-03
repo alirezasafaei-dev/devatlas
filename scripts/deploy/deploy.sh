@@ -189,7 +189,13 @@ remote "cd $REMOTE_RELEASE && pnpm install --frozen-lockfile" || fail "Install f
 ok "Dependencies installed"
 
 log "Building on VPS..."
-remote "cd $REMOTE_RELEASE && pnpm build" || fail "Build failed"
+remote "
+  cd $REMOTE_RELEASE
+  if [ -f \"$SHARED_DIR/env/web.env\" ]; then
+    export \$(cat \"$SHARED_DIR/env/web.env\" | xargs)
+  fi
+  pnpm build
+" || fail "Build failed"
 ok "Build complete on VPS"
 
 # ── Step 5: Copy static assets to standalone ────────────────────────────────
