@@ -4,6 +4,11 @@
 
 این سند با فرمت استاندارد [Keep a Changelog](https://keepachangelog.com/) نوشته شده و از نسخه‌گذاری [Semantic Versioning](https://semver.org/) پیروی می‌کند.
 
+## [Unreleased]
+
+### Fixed
+- **Production build env**: `deploy.sh` and `remote-production-deploy.sh` now export `web.env` (NEXT_PUBLIC_*) before `pnpm build` on VPS. This ensures correct production URLs in web bundles, metadata, sitemap, and client API calls (previously localhost leaked despite runtime env and passing health checks).
+
 ## [1.0.0] - 2026-07-02
 
 ### Added
