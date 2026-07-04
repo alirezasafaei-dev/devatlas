@@ -48,6 +48,9 @@ storybook-static/
 /artifacts
 tmp/
 
+# --- DevAtlas Runtime Data ---
+.devatlas/
+
 # --- OS & IDEs ---
 .DS_Store
 Thumbs.db

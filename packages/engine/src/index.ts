@@ -7,6 +7,14 @@ export { ImpactAnalyzer } from "./impact/analyzer.js";
 
 export { ScoreAnalyzer } from "./score/analyzer.js";
 
+export { PersistentStore } from "./persistence/store.js";
+export type { PersistenceConfig } from "./persistence/store.js";
+
+export { EmbeddingEngine } from "./search/embeddings.js";
+
+export { RuntimeLoop } from "./runtime/loop.js";
+export type { RuntimeConfig } from "./runtime/loop.js";
+
 export type {
   NodeType,
   EdgeType,
@@ -17,4 +25,9 @@ export type {
   ComplexityMetrics,
   FileMetrics,
   DevAtlasScore,
+  Embedding,
+  SearchResult,
+  GraphSnapshot,
+  ChangeRecord,
+  RuntimeState,
 } from "./types/index.js";

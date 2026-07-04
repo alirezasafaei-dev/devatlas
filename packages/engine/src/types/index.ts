@@ -80,3 +80,44 @@ export interface DevAtlasScore {
   maintainability: number;
   details: FileMetrics[];
 }
+
+export interface Embedding {
+  id: string;
+  vector: number[];
+  metadata: Record<string, unknown>;
+}
+
+export interface SearchResult {
+  id: string;
+  score: number;
+  node: GraphNode;
+}
+
+export interface GraphSnapshot {
+  version: number;
+  timestamp: string;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  embeddings: Embedding[];
+  metadata: {
+    totalFiles: number;
+    totalNodes: number;
+    totalEdges: number;
+    lastIndexed: string;
+  };
+}
+
+export interface ChangeRecord {
+  timestamp: string;
+  type: "add" | "update" | "delete";
+  path: string;
+  nodeId: string;
+  details: Record<string, unknown>;
+}
+
+export interface RuntimeState {
+  lastRun: string | null;
+  lastIndexedFile: string | null;
+  totalRuns: number;
+  errors: string[];
+}
