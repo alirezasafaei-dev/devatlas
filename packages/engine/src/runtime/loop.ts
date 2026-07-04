@@ -9,6 +9,8 @@ import { ScoreAnalyzer } from "../score/analyzer.js";
 import { EmbeddingEngine } from "../search/embeddings.js";
 import type { RuntimeState } from "../types/index.js";
 
+import { generateCommitMessage, gitCommit, gitDiff, gitStatus } from "./git.js";
+
 export interface RuntimeConfig {
   rootDir: string;
   dataDir: string;
@@ -17,6 +19,7 @@ export interface RuntimeConfig {
   watchMode: boolean;
   indexOnStart: boolean;
   force: boolean;
+  autoCommit: boolean;
 }
 
 const DEFAULT_CONFIG: RuntimeConfig = {
@@ -27,6 +30,7 @@ const DEFAULT_CONFIG: RuntimeConfig = {
   watchMode: false,
   indexOnStart: true,
   force: false,
+  autoCommit: false,
 };
 
 export interface IndexStats {
@@ -173,6 +177,10 @@ export class RuntimeLoop {
 
     this.isRunning = false;
 
+    if (this.config.autoCommit) {
+      this.tryAutoCommit();
+    }
+
     return {
       changed,
       unchanged,
@@ -315,5 +323,21 @@ export class RuntimeLoop {
 
   getGraph() {
     return this.graphBuilder.getGraph();
+  }
+
+  private tryAutoCommit(): void {
+    const status = gitStatus(this.config.rootDir);
+    if (!status.gitAvailable || !status.dirty) {
+      return;
+    }
+
+    const diff = gitDiff(this.config.rootDir);
+    const message = generateCommitMessage(diff.files);
+    const result = gitCommit(message, this.config.rootDir);
+    if (result.success) {
+      console.log(`Auto-commit: ${result.message}`);
+    } else {
+      console.log(`Auto-commit skipped: ${result.error}`);
+    }
   }
 }

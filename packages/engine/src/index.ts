@@ -15,6 +15,21 @@ export { EmbeddingEngine } from "./search/embeddings.js";
 export { RuntimeLoop } from "./runtime/loop.js";
 export type { RuntimeConfig, IndexStats } from "./runtime/loop.js";
 
+export {
+  gitStatus,
+  gitDiff,
+  gitCommit,
+  gitPush,
+  gitCreatePR,
+  generateCommitMessage,
+} from "./runtime/git.js";
+export type {
+  GitStatus,
+  GitFileChange,
+  GitDiff,
+  GitResult,
+} from "./runtime/git.js";
+
 export type {
   NodeType,
   EdgeType,
