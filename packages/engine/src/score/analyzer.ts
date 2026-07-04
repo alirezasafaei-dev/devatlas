@@ -74,6 +74,8 @@ export class ScoreAnalyzer {
     let totalLines = 0;
     let totalParams = 0;
     let maxNesting = 0;
+    let totalCyclomatic = 0;
+    let functionNodeCount = 0;
 
     nodes.forEach((node) => {
       totalLines += node.lineCount || 0;
@@ -82,21 +84,36 @@ export class ScoreAnalyzer {
         maxNesting,
         (node.metadata.nestingDepth as number) || 0,
       );
+
+      if (
+        node.complexity !== undefined &&
+        (node.type === "function" ||
+          node.type === "controller" ||
+          node.type === "service")
+      ) {
+        totalCyclomatic += node.complexity;
+        functionNodeCount++;
+      }
     });
 
-    // Simplified cyclomatic complexity based on node count and line count
-    const cyclomaticComplexity = Math.max(
-      1,
-      Math.round(nodes.length * 1.5 + totalLines / 50),
-    );
+    let cyclomaticComplexity: number;
+    if (functionNodeCount > 0) {
+      cyclomaticComplexity = Math.round(totalCyclomatic / functionNodeCount);
+    } else {
+      cyclomaticComplexity = Math.max(
+        1,
+        Math.round(nodes.length * 1.5 + totalLines / 50),
+      );
+    }
+
     const cognitiveComplexity = Math.max(
       1,
       Math.round(cyclomaticComplexity * 1.2 + maxNesting * 2),
     );
 
     return {
-      cyclomaticComplexity,
-      cognitiveComplexity,
+      cyclomaticComplexity: Math.max(1, cyclomaticComplexity),
+      cognitiveComplexity: Math.max(1, cognitiveComplexity),
       lineCount: totalLines,
       parameterCount: totalParams,
       nestingDepth: maxNesting,

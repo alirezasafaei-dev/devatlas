@@ -1,5 +1,10 @@
 import type { Node } from "ts-morph";
-import { Project } from "ts-morph";
+import {
+  Project,
+  SyntaxKind,
+  type FunctionDeclaration,
+  type MethodDeclaration,
+} from "ts-morph";
 
 import type { GraphNode, NodeType } from "../types/index.js";
 
@@ -133,6 +138,122 @@ export class ASTParser {
     return { path: filePath, nodes, imports, exports };
   }
 
+  computeCyclomaticComplexity(
+    node: FunctionDeclaration | MethodDeclaration,
+  ): number {
+    let complexity = 1;
+    node.forEachDescendant((descendant) => {
+      const kind = descendant.getKind();
+      if (
+        kind === SyntaxKind.IfStatement ||
+        kind === SyntaxKind.ForStatement ||
+        kind === SyntaxKind.ForInStatement ||
+        kind === SyntaxKind.ForOfStatement ||
+        kind === SyntaxKind.WhileStatement ||
+        kind === SyntaxKind.DoStatement ||
+        kind === SyntaxKind.SwitchStatement ||
+        kind === SyntaxKind.CaseClause ||
+        kind === SyntaxKind.CatchClause
+      ) {
+        complexity++;
+      }
+      if (kind === SyntaxKind.BinaryExpression) {
+        const op = descendant.asKind(SyntaxKind.BinaryExpression);
+        if (op) {
+          const token = op.getOperatorToken().getKind();
+          if (
+            token === SyntaxKind.AmpersandAmpersandToken ||
+            token === SyntaxKind.BarBarToken
+          ) {
+            complexity++;
+          }
+        }
+      }
+      if (kind === SyntaxKind.ConditionalExpression) {
+        complexity++;
+      }
+    });
+    return complexity;
+  }
+
+  computeCognitiveComplexity(
+    node: FunctionDeclaration | MethodDeclaration,
+  ): number {
+    let complexity = 0;
+    let nestingLevel = 0;
+
+    const visit = (n: Node): void => {
+      n.forEachDescendant((descendant) => {
+        const kind = descendant.getKind();
+
+        if (
+          kind === SyntaxKind.IfStatement ||
+          kind === SyntaxKind.ForStatement ||
+          kind === SyntaxKind.ForInStatement ||
+          kind === SyntaxKind.ForOfStatement ||
+          kind === SyntaxKind.WhileStatement ||
+          kind === SyntaxKind.DoStatement ||
+          kind === SyntaxKind.SwitchStatement
+        ) {
+          nestingLevel++;
+          complexity += nestingLevel;
+        }
+
+        if (kind === SyntaxKind.CaseClause) {
+          complexity += nestingLevel + 1;
+        }
+
+        if (kind === SyntaxKind.CatchClause) {
+          nestingLevel++;
+          complexity += nestingLevel;
+        }
+
+        if (kind === SyntaxKind.BinaryExpression) {
+          const op = descendant.asKind(SyntaxKind.BinaryExpression);
+          if (op) {
+            const token = op.getOperatorToken().getKind();
+            if (
+              token === SyntaxKind.AmpersandAmpersandToken ||
+              token === SyntaxKind.BarBarToken
+            ) {
+              complexity++;
+            }
+          }
+        }
+
+        if (kind === SyntaxKind.ConditionalExpression) {
+          nestingLevel++;
+          complexity += nestingLevel;
+        }
+
+        const isBlockEnd =
+          kind === SyntaxKind.Block ||
+          kind === SyntaxKind.SwitchStatement ||
+          kind === SyntaxKind.IfStatement ||
+          kind === SyntaxKind.ForStatement ||
+          kind === SyntaxKind.ForInStatement ||
+          kind === SyntaxKind.ForOfStatement ||
+          kind === SyntaxKind.WhileStatement ||
+          kind === SyntaxKind.DoStatement ||
+          kind === SyntaxKind.CatchClause ||
+          kind === SyntaxKind.ConditionalExpression;
+
+        if (isBlockEnd && nestingLevel > 0) {
+          const parentKind = descendant.getParent()?.getKind();
+          if (
+            parentKind !== SyntaxKind.CaseClause &&
+            parentKind !== SyntaxKind.DefaultClause
+          ) {
+            nestingLevel--;
+          }
+        }
+      });
+    };
+
+    visit(node);
+    return complexity;
+  }
+
   private createNode(
     name: string,
     type: NodeType,
@@ -142,6 +263,17 @@ export class ASTParser {
     const startLine = node.getStartLineNumber();
     const endLine = node.getEndLineNumber();
     const lineCount = endLine - startLine + 1;
+
+    let complexity: number | undefined;
+    const kind = node.getKind();
+    if (
+      kind === SyntaxKind.FunctionDeclaration ||
+      kind === SyntaxKind.MethodDeclaration
+    ) {
+      complexity = this.computeCyclomaticComplexity(
+        node as unknown as FunctionDeclaration,
+      );
+    }
 
     return {
       id: `${filePath}::${name}`,
@@ -155,6 +287,7 @@ export class ASTParser {
         lineCount,
       },
       lineCount,
+      complexity,
     };
   }
 
