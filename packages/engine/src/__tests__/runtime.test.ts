@@ -42,6 +42,7 @@ describe("PersistentStore", () => {
       ],
       edges: [],
       embeddings: [],
+      vocabulary: { terms: [], index: 0 },
       metadata: {
         totalFiles: 1,
         totalNodes: 1,

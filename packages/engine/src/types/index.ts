@@ -99,6 +99,7 @@ export interface GraphSnapshot {
   nodes: GraphNode[];
   edges: GraphEdge[];
   embeddings: Embedding[];
+  vocabulary: { terms: string[]; index: number };
   metadata: {
     totalFiles: number;
     totalNodes: number;

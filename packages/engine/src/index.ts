@@ -7,13 +7,13 @@ export { ImpactAnalyzer } from "./impact/analyzer.js";
 
 export { ScoreAnalyzer } from "./score/analyzer.js";
 
-export { PersistentStore } from "./persistence/store.js";
+export { PersistentStore, computeFileHash } from "./persistence/store.js";
 export type { PersistenceConfig } from "./persistence/store.js";
 
 export { EmbeddingEngine } from "./search/embeddings.js";
 
 export { RuntimeLoop } from "./runtime/loop.js";
-export type { RuntimeConfig } from "./runtime/loop.js";
+export type { RuntimeConfig, IndexStats } from "./runtime/loop.js";
 
 export type {
   NodeType,

@@ -10,11 +10,20 @@ import type {
   RuntimeState,
 } from "../types/index.js";
 
+export function computeFileHash(content: string): string {
+  let hash = 5381;
+  for (let i = 0; i < content.length; i++) {
+    hash = ((hash << 5) + hash + content.charCodeAt(i)) & 0xffffffff;
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
 export interface PersistenceConfig {
   dataDir: string;
   snapshotFile: string;
   changesFile: string;
   runtimeFile: string;
+  fileHashesFile: string;
 }
 
 const DEFAULT_CONFIG: PersistenceConfig = {
@@ -22,6 +31,7 @@ const DEFAULT_CONFIG: PersistenceConfig = {
   snapshotFile: "graph-snapshot.json",
   changesFile: "change-history.json",
   runtimeFile: "runtime-state.json",
+  fileHashesFile: "file-hashes.json",
 };
 
 export class PersistentStore {
@@ -109,10 +119,30 @@ export class PersistentStore {
     }
   }
 
+  saveFileHashes(hashes: Map<string, string>): void {
+    const filePath = join(this.dataDir, this.config.fileHashesFile);
+    const obj = Object.fromEntries(hashes);
+    writeFileSync(filePath, JSON.stringify(obj, null, 2), "utf-8");
+  }
+
+  loadFileHashes(): Map<string, string> {
+    const filePath = join(this.dataDir, this.config.fileHashesFile);
+    if (!existsSync(filePath)) return new Map();
+
+    try {
+      const data = readFileSync(filePath, "utf-8");
+      const obj = JSON.parse(data) as Record<string, string>;
+      return new Map(Object.entries(obj));
+    } catch {
+      return new Map();
+    }
+  }
+
   createSnapshot(
     nodes: Map<string, GraphNode>,
     edges: GraphEdge[],
     embeddings: Embedding[],
+    vocabulary: { terms: string[]; index: number },
   ): GraphSnapshot {
     return {
       version: 1,
@@ -120,6 +150,7 @@ export class PersistentStore {
       nodes: Array.from(nodes.values()),
       edges,
       embeddings,
+      vocabulary,
       metadata: {
         totalFiles: Array.from(nodes.values()).filter((n) => n.type === "file")
           .length,

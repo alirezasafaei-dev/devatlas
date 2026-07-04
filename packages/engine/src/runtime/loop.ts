@@ -4,7 +4,7 @@ import { extname, join, relative } from "path";
 import { ASTParser } from "../ast/parser.js";
 import { GraphBuilder } from "../graph/builder.js";
 import { ImpactAnalyzer } from "../impact/analyzer.js";
-import { PersistentStore } from "../persistence/store.js";
+import { computeFileHash, PersistentStore } from "../persistence/store.js";
 import { ScoreAnalyzer } from "../score/analyzer.js";
 import { EmbeddingEngine } from "../search/embeddings.js";
 import type { RuntimeState } from "../types/index.js";
@@ -16,6 +16,7 @@ export interface RuntimeConfig {
   extensions: string[];
   watchMode: boolean;
   indexOnStart: boolean;
+  force: boolean;
 }
 
 const DEFAULT_CONFIG: RuntimeConfig = {
@@ -25,7 +26,17 @@ const DEFAULT_CONFIG: RuntimeConfig = {
   extensions: [".ts", ".tsx", ".js", ".jsx"],
   watchMode: false,
   indexOnStart: true,
+  force: false,
 };
+
+export interface IndexStats {
+  changed: number;
+  unchanged: number;
+  added: number;
+  removed: number;
+  total: number;
+  duration: number;
+}
 
 export class RuntimeLoop {
   private config: RuntimeConfig;
@@ -63,47 +74,113 @@ export class RuntimeLoop {
     this.store.saveRuntimeState(this.state);
   }
 
-  async indexRepository(): Promise<void> {
+  async indexRepository(): Promise<IndexStats> {
     if (this.isRunning) {
       console.log("Indexing already in progress...");
-      return;
+      return {
+        changed: 0,
+        unchanged: 0,
+        added: 0,
+        removed: 0,
+        total: 0,
+        duration: 0,
+      };
     }
 
     this.isRunning = true;
     const startTime = Date.now();
 
-    console.log("Starting full repository index...");
-
     const files = this.collectSourceFiles();
+    const force = this.config.force;
+
+    console.log(
+      force
+        ? "Starting forced full repository index..."
+        : "Starting incremental repository index...",
+    );
     console.log(`Found ${files.length} source files`);
 
-    let indexed = 0;
+    if (!force) {
+      this.loadSnapshotIntoGraph();
+    }
+
+    const previousHashes = force
+      ? new Map<string, string>()
+      : this.store.loadFileHashes();
+    const previousKeys = new Set(previousHashes.keys());
+
+    let changed = 0;
+    let unchanged = 0;
+    let added = 0;
+    let removed = 0;
+
     for (const file of files) {
+      const relativePath = relative(this.config.rootDir, file);
       try {
+        const content = readFileSync(file, "utf-8");
+        const hash = computeFileHash(content);
+        const previousHash = previousHashes.get(relativePath);
+
+        if (!force && previousHash === hash) {
+          unchanged++;
+          previousKeys.delete(relativePath);
+          continue;
+        }
+
         await this.indexFile(file);
-        indexed++;
-        if (indexed % 50 === 0) {
-          console.log(`  Indexed ${indexed}/${files.length} files...`);
+        changed++;
+
+        if (previousHash === undefined) {
+          added++;
+        }
+
+        previousKeys.delete(relativePath);
+        if ((changed + unchanged) % 50 === 0) {
+          console.log(
+            `  Processed ${changed + unchanged}/${files.length} files...`,
+          );
         }
       } catch (error) {
         this.state.errors.push(`Failed to index ${file}: ${error}`);
       }
     }
 
+    removed = previousKeys.size;
+
     const snapshot = this.store.createSnapshot(
       this.graphBuilder.getGraph().nodes,
       this.graphBuilder.getGraph().edges,
       this.embeddingEngine.getAllEmbeddings(),
+      this.embeddingEngine.getVocabulary(),
     );
     this.store.saveSnapshot(snapshot);
 
+    const currentHashes = new Map<string, string>();
+    for (const file of files) {
+      const relativePath = relative(this.config.rootDir, file);
+      const content = readFileSync(file, "utf-8");
+      currentHashes.set(relativePath, computeFileHash(content));
+    }
+    this.store.saveFileHashes(currentHashes);
+
     const duration = Date.now() - startTime;
-    console.log(`Indexing complete: ${indexed} files in ${duration}ms`);
+    console.log(
+      `Indexing complete: ${changed} changed, ${unchanged} unchanged, ${added} new, ${removed} removed in ${duration}ms`,
+    );
     console.log(
       `Graph: ${this.graphBuilder.getNodeCount()} nodes, ${this.graphBuilder.getEdgeCount()} edges`,
     );
 
     this.isRunning = false;
+
+    return {
+      changed,
+      unchanged,
+      added,
+      removed,
+      total: files.length,
+      duration,
+    };
   }
 
   async indexFile(filePath: string): Promise<void> {
@@ -165,6 +242,35 @@ export class RuntimeLoop {
         files.push(fullPath);
       }
     }
+  }
+
+  private loadSnapshotIntoGraph(): void {
+    const snapshot = this.store.loadSnapshot();
+    if (!snapshot) return;
+
+    for (const node of snapshot.nodes) {
+      this.graphBuilder.addNode(node);
+    }
+
+    for (const edge of snapshot.edges) {
+      this.graphBuilder.addEdge(
+        edge.source,
+        edge.target,
+        edge.type,
+        edge.weight,
+        edge.confidence,
+      );
+    }
+
+    this.embeddingEngine.loadEmbeddings(snapshot.embeddings);
+
+    if (snapshot.vocabulary) {
+      this.embeddingEngine.loadVocabulary(snapshot.vocabulary);
+    }
+
+    console.log(
+      `Loaded snapshot: ${snapshot.metadata.totalNodes} nodes, ${snapshot.metadata.totalEdges} edges from ${snapshot.timestamp}`,
+    );
   }
 
   private startWatching(): void {

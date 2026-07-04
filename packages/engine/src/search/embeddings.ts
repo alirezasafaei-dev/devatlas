@@ -132,4 +132,19 @@ export class EmbeddingEngine {
       this.embeddings.set(embedding.id, embedding);
     }
   }
+
+  getVocabulary(): { terms: string[]; index: number } {
+    return {
+      terms: Array.from(this.vocabulary.keys()),
+      index: this.vocabIndex,
+    };
+  }
+
+  loadVocabulary(vocabulary: { terms: string[]; index: number }): void {
+    this.vocabulary.clear();
+    this.vocabIndex = vocabulary.index;
+    for (let i = 0; i < vocabulary.terms.length; i++) {
+      this.vocabulary.set(vocabulary.terms[i], i);
+    }
+  }
 }
