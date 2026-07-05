@@ -8,6 +8,7 @@
 
 ### Added
 - **YC Launch Vertical Slice**: New public pages for launch, pricing, impact analysis, repo intelligence, and interactive demo. Updated navigation, sitemap coverage for all new routes, and page-specific metadata/OG for SEO. All static pages prerendered.
+- Merged docs from phase-3 branch (implementation status, product brief) and safe dependabot workflow action bumps (setup-node v6, upload-artifact v7, dependency-review v5).
 
 ### Fixed
 - **Production build env**: `deploy.sh` and `remote-production-deploy.sh` now export `web.env` (NEXT_PUBLIC_*) before `pnpm build` on VPS. This ensures correct production URLs in web bundles, metadata, sitemap, and client API calls (previously localhost leaked despite runtime env and passing health checks).
