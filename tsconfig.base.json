@@ -40,6 +40,9 @@
       "@devatlas/content": ["packages/content/src"],
       "@devatlas/content/*": ["packages/content/src/*"],
 
+      "@devatlas/engine": ["packages/engine/src"],
+      "@devatlas/engine/*": ["packages/engine/src/*"],
+
       "@devatlas/api-client": ["packages/api-client/src"],
       "@devatlas/api-client/*": ["packages/api-client/src/*"]
     }

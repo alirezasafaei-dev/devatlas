@@ -2,20 +2,21 @@
   "name": "@devatlas/engine",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
     }
   },
   "bin": {
     "devatlas": "../scripts/devatlas-cli.mjs"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsup src/index.ts --dts --format esm,cjs --clean --external ts-morph",
     "lint": "eslint src --ext .ts --max-warnings=0",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -27,8 +28,10 @@
     "@devatlas/types": "workspace:*"
   },
   "devDependencies": {
+    "tsup": "8.5.1",
     "typescript": "5.9.3",
     "eslint": "9.39.4",
+    "@types/node": "25.6.0",
     "@typescript-eslint/eslint-plugin": "8.59.0",
     "@typescript-eslint/parser": "8.59.0",
     "vitest": "3.2.4"

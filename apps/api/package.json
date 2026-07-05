@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@devatlas/content": "workspace:*",
+    "@devatlas/engine": "workspace:*",
     "@devatlas/types": "workspace:*",
     "@nestjs/common": "11.1.18",
     "@nestjs/config": "4.0.4",
@@ -44,7 +45,6 @@
     "@types/pg": "8.20.0",
     "@types/swagger-ui-express": "4.1.8",
     "drizzle-kit": "0.31.10",
-
     "typescript": "5.9.3",
     "eslint": "9.39.4",
     "@typescript-eslint/eslint-plugin": "8.59.0",

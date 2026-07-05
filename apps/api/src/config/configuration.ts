@@ -19,4 +19,11 @@ export default () => ({
   database: {
     url: process.env["DATABASE_URL"],
   },
+  engine: {
+    rootDir: process.env["ENGINE_ROOT_DIR"] || process.cwd(),
+    sourceDirs: (process.env["ENGINE_SOURCE_DIRS"] ?? "apps,packages")
+      .split(",")
+      .map((dir) => dir.trim())
+      .filter(Boolean),
+  },
 });

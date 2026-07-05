@@ -1,12 +1,13 @@
-import { Module } from '@nestjs/common';
+import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from '../database/database.module';
+import { DatabaseModule } from "../database/database.module";
+import { EngineModule } from "../engine/engine.module";
 
-import { HealthController } from './health.controller';
-import { HealthService } from './health.service';
+import { HealthController } from "./health.controller";
+import { HealthService } from "./health.service";
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, EngineModule],
   controllers: [HealthController],
   providers: [HealthService],
 })

@@ -524,3 +524,78 @@ export class TagsClient {
     );
   }
 }
+
+export interface DashboardData {
+  stats: {
+    projectsTracked: number;
+    teamMembers: number;
+    activeRepos: number;
+    issuesFound: number;
+  };
+  weeklyActivity: Array<{ day: string; value: number }>;
+  recentActivity: Array<{ event: string; repo: string; time: string }>;
+  techRadar: Array<{ name: string; status: string; category?: string }>;
+  score: number | null;
+}
+
+export interface GraphStats {
+  totalFiles: number;
+  totalNodes: number;
+  totalEdges: number;
+  lastIndexed: string | null;
+  totalRuns: number;
+}
+
+export interface DevAtlasScore {
+  overall: number;
+  complexity: number;
+  coupling: number;
+  cohesion: number;
+  maintainability: number;
+  details: Array<{
+    path: string;
+    complexity: {
+      cyclomaticComplexity: number;
+      cognitiveComplexity: number;
+      lineCount: number;
+      parameterCount: number;
+      nestingDepth: number;
+    };
+    coupling: number;
+    cohesion: number;
+    maintainability: number;
+  }>;
+}
+
+export interface ApiDataResponse<T> {
+  data: T;
+}
+
+export class DashboardClient {
+  constructor(private readonly http: HttpClient) {}
+  getDashboard() {
+    return this.http.request<ApiDataResponse<DashboardData>>(
+      "/api/v1/dashboard",
+    );
+  }
+}
+
+export class EngineClient {
+  constructor(private readonly http: HttpClient) {}
+  getScore() {
+    return this.http.request<ApiDataResponse<DevAtlasScore | null>>(
+      "/api/v1/engine/score",
+    );
+  }
+  getStats() {
+    return this.http.request<ApiDataResponse<GraphStats | null>>(
+      "/api/v1/engine/stats",
+    );
+  }
+  searchCode(query: string, topK = 10) {
+    const params = new URLSearchParams({ q: query, topK: String(topK) });
+    return this.http.request<ApiDataResponse<unknown>>(
+      `/api/v1/engine/search?${params.toString()}`,
+    );
+  }
+}

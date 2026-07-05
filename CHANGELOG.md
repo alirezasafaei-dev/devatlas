@@ -8,6 +8,7 @@
 
 ### Added
 - **YC Launch Vertical Slice**: New public pages for launch, pricing, impact analysis, repo intelligence, and interactive demo. Updated navigation, sitemap coverage for all new routes, and page-specific metadata/OG for SEO. All static pages prerendered.
+- **Engine & Dashboard Modules**: Full backend for repo intelligence (AST scoring, coupling/cohesion/maintainability, impact analysis, graph stats, code search, hotspots) and live demo dashboard. EngineModule + DashboardModule in API, health integration (engine ready status in liveness/readiness/metrics), extended @devatlas/api-client, config for ENGINE_*, web dashboard components, types. @devatlas/engine package with tsup build. Dev init script and .env support.
 - Merged docs from phase-3 branch (implementation status, product brief) and safe dependabot workflow action bumps (setup-node v6, upload-artifact v7, dependency-review v5).
 
 ### Fixed
