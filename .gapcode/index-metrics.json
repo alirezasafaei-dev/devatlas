@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-07-05T13:35:51.901Z",
+  "packageManager": "pnpm",
+  "workspaceCount": 9,
+  "appCount": 2,
+  "packageCount": 7,
+  "totalEstimatedFiles": 556,
+  "totalEstimatedDirs": 153,
+  "heavyPathCount": 34,
+  "internalDependencyEdges": 6
+}

@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-07-05T13:35:52.279Z",
+  "modeHint": "bootstrap-context",
+  "changedFiles": [
+    "apps/web/features/dashboard/components/activity-chart.tsx",
+    "apps/web/features/dashboard/components/dashboard-shell.tsx",
+    "apps/web/features/dashboard/components/recent-activity.tsx",
+    "apps/web/features/dashboard/components/score-gauge.tsx",
+    "apps/web/features/dashboard/components/stats-cards.tsx",
+    "apps/web/features/dashboard/components/tech-radar.tsx",
+    "apps/web/features/dashboard/index.ts",
+    "apps/web/lib/api-client.ts"
+  ],
+  "allowedReadList": [
+    "apps/web/features/dashboard/components/activity-chart.tsx",
+    "apps/web/features/dashboard/components/dashboard-shell.tsx",
+    "apps/web/features/dashboard/components/recent-activity.tsx",
+    "apps/web/features/dashboard/components/score-gauge.tsx",
+    "apps/web/features/dashboard/components/stats-cards.tsx",
+    "apps/web/features/dashboard/components/tech-radar.tsx",
+    "apps/web/features/dashboard/index.ts",
+    "apps/web/lib/api-client.ts",
+    "apps/web/lib/env.ts",
+    "packages/api-client",
+    "packages/ui"
+  ],
+  "dependencyExpansion": {
+    "apps/web/features/dashboard/components/activity-chart.tsx": [
+      "packages/ui"
+    ],
+    "apps/web/features/dashboard/components/dashboard-shell.tsx": [
+      "packages/ui"
+    ],
+    "apps/web/features/dashboard/components/recent-activity.tsx": [
+      "packages/ui"
+    ],
+    "apps/web/features/dashboard/components/score-gauge.tsx": [],
+    "apps/web/features/dashboard/components/stats-cards.tsx": [
+      "packages/ui"
+    ],
+    "apps/web/features/dashboard/components/tech-radar.tsx": [
+      "packages/ui"
+    ],
+    "apps/web/features/dashboard/index.ts": [
+      "apps/web/features/dashboard/components/activity-chart.tsx",
+      "apps/web/features/dashboard/components/dashboard-shell.tsx",
+      "apps/web/features/dashboard/components/recent-activity.tsx",
+      "apps/web/features/dashboard/components/score-gauge.tsx",
+      "apps/web/features/dashboard/components/stats-cards.tsx",
+      "apps/web/features/dashboard/components/tech-radar.tsx"
+    ],
+    "apps/web/lib/api-client.ts": [
+      "apps/web/lib/env.ts",
+      "packages/api-client"
+    ],
+    "apps/web/lib/env.ts": []
+  },
+  "excludedPatterns": [
+    "node_modules/**",
+    ".git/**",
+    "dist/**",
+    "build/**",
+    ".next/**",
+    "out/**",
+    "coverage/**",
+    "generated/**",
+    "vendor/**",
+    "tmp/**",
+    "cache/**",
+    "public/**",
+    "assets/**",
+    "static/**",
+    ".turbo/**",
+    "pnpm-lock.yaml",
+    "**/*lock*",
+    "**/*.min.*",
+    "**/*.bundle.*",
+    "**/*.{png,jpg,jpeg,gif,webp,svg,ico,mp4,mov,zip,pdf,map}",
+    "public/**",
+    "assets/**",
+    "static/**"
+  ],
+  "policySnapshot": {
+    "maxDependencyDepth": 2,
+    "maxFilesPerStep": 12,
+    "maxTotalFilesRead": 60
+  },
+  "diffSource": "git diff --name-only --cached --relative + git diff --name-only --relative + git ls-files --others --exclude-standard",
+  "diffMode": "working-tree",
+  "scope": "apps/web",
+  "scopeMode": "manual"
+}

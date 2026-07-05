@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-07-05T13:35:52.972Z",
+  "scope": "apps/web",
+  "scopeMode": "manual",
+  "diffMode": "working-tree",
+  "changedFiles": 8,
+  "allowedReadList": 11,
+  "dependencyEntries": 9,
+  "maxFilesPerStep": 12,
+  "maxTotalFilesRead": 60,
+  "utilization": {
+    "allowedReadListPct": 18.3,
+    "changedFilesPct": 13.3
+  }
+}

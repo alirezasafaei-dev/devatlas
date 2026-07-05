@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-07-05T13:35:51.556Z",
+  "workspaceDeps": {
+    "@devatlas/api": [
+      "@devatlas/content",
+      "@devatlas/engine",
+      "@devatlas/types"
+    ],
+    "@devatlas/web": [
+      "@devatlas/api-client",
+      "@devatlas/ui"
+    ],
+    "@devatlas/api-client": [],
+    "@devatlas/config": [],
+    "@devatlas/content": [],
+    "@devatlas/engine": [
+      "@devatlas/types"
+    ],
+    "@devatlas/types": [],
+    "@devatlas/ui": [],
+    "@devatlas/utils": []
+  }
+}
