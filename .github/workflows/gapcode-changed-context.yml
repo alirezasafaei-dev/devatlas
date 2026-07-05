@@ -62,7 +62,7 @@ jobs:
         run: pnpm gapcode:metrics
 
       - name: Upload context manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gapcode-context
           path: |
@@ -111,7 +111,7 @@ jobs:
         run: pnpm gapcode:metrics
 
       - name: Upload scoped context manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gapcode-context-${{ matrix.scope }}
           path: |

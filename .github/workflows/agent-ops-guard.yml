@@ -53,7 +53,7 @@ jobs:
           pnpm typecheck:web
 
       - name: Upload guard report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-ops-guard-report
           path: |

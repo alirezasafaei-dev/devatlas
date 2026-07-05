@@ -33,7 +33,7 @@ jobs:
           tail -n 5 /tmp/agent-ops-output.log
 
       - name: Upload agent ops report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: github-ops-report
           path: |
