@@ -1,7 +1,19 @@
 import { Badge, Container } from "@devatlas/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../components/layout/app-page-shell";
+
+export const metadata: Metadata = {
+  title: "DevAtlas - Developer Knowledge Platform",
+  description:
+    "Repo intelligence platform: automatic scoring, impact analysis, architecture maps, and AI insights. Now launched — know your codebase, ship with confidence.",
+  openGraph: {
+    title: "DevAtlas",
+    description:
+      "Automatically map, measure, and monitor every repository. Public launch live with demo and pricing.",
+  },
+};
 
 const features = [
   {
