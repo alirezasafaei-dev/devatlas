@@ -6,12 +6,14 @@ DevAtlas should become a developer/product intelligence SaaS for founders and sm
 
 ## Current Repository Reality
 
-DevAtlas is already a serious pnpm + Turborepo monorepo with:
+DevAtlas is already a serious pnpm + Turborepo monorepo (production live):
 
-- `apps/web`: public frontend using Next.js and React
-- `apps/api`: API using NestJS and Drizzle ORM
-- shared packages for types, UI, utils, config, content and API client
-- docs and scripts folders
+- `apps/web`: public Next.js frontend (guides, tools, search, categories, tags, launch/pricing/impact/repo-intelligence/demo pages + dashboard)
+- `apps/api`: NestJS + Drizzle (content, search, engine, health/metrics, relations, AI)
+- shared packages: types, ui, utils, config, content (22 guides + 15 tools MDX), engine (scoring/graph), api-client
+- Strong automation: agent:* scripts, devflow hooks, gapcode, smoke/ingest, health/doctor, gapcode
+- Deployed: https://devatlas.ir + api, PM2/Nginx, Postgres, full sitemap/metadata, observability
+- docs, scripts, infra/docker, .github workflows
 
 ## Target Users
 
@@ -36,20 +38,24 @@ Connect or describe a project, understand its current technical/product state, a
 
 | Layer | Status | Notes |
 |---|---|---|
-| Public content | Present | Guides and tools routes exist according to README. |
-| API layer | Present | NestJS API with modules and Swagger surface. |
-| Database | Present foundation | Drizzle + PostgreSQL are listed. |
-| Auth | Needs P0 work | Signup, login, session and protected dashboard are the next priority. |
-| Dashboard | Needs P0 work | Needs project list, activity log and onboarding entry points. |
-| Onboarding | Needs P0 work | Should guide the user to first project value quickly. |
-| Billing | Later | Add after core workflow is useful. |
+| Public content | Live + rich | 22 guides, 15 tools, 10 categories, search, tags. YC launch pages live. Sitemap + SEO metadata. |
+| API layer | Production | NestJS modules for content/search/engine/health + metrics, rate limits, security. |
+| Database + ingest | Operational | Drizzle/Postgres + official ingest:search:smoke pipelines. |
+| Engine / Intelligence | Demo + core | AST scoring (complexity/coupling/cohesion/maintainability), impact, graphs, demo dashboard. |
+| Auth | Needs P0 work | Signup/login/session/protected dashboard still pending (per implementation status). |
+| Dashboard (SaaS) | Partial (public demo) | Public /demo + /demo/dashboard + impact/repo-intel pages exist. Full user project dashboard pending. |
+| Onboarding | Needs P0 work | Mock flows in demo; real connect/onboard later. |
+| Billing | Later | After core SaaS loop. |
+| Observability & Agents | Advanced | Health/metrics, structured logs, full agent automation suite, gapcode, devflow. |
 
 ## P0 Outcome
 
-Make DevAtlas usable as a SaaS scaffold: auth, dashboard and onboarding must work together.
+Make the public intelligence platform rock-solid (done for content/search/engine/launch) and evolve into full SaaS: auth + personal dashboard + onboarding for repo connection.
 
-## Next 3 Tasks
+Current public value: anyone can browse guides/tools, use search, and explore live repo intelligence/impact/demo without signup.
+
+## Next 3 Tasks (SaaS evolution)
 
 1. Implement authentication and protected routes.
-2. Build dashboard MVP with project list and activity log.
-3. Build onboarding flow for first project setup.
+2. Build dashboard MVP with project list, activity log, and saved analyses.
+3. Build onboarding flow for first project setup (mock or GitHub connect).
