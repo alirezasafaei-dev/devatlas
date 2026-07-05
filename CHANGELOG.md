@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### Added
+- **YC Launch Vertical Slice**: New public pages for launch, pricing, impact analysis, repo intelligence, and interactive demo. Updated navigation, sitemap coverage for all new routes, and page-specific metadata/OG for SEO. All static pages prerendered.
+
 ### Fixed
 - **Production build env**: `deploy.sh` and `remote-production-deploy.sh` now export `web.env` (NEXT_PUBLIC_*) before `pnpm build` on VPS. This ensures correct production URLs in web bundles, metadata, sitemap, and client API calls (previously localhost leaked despite runtime env and passing health checks).
 

@@ -10,12 +10,79 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = webEnv.siteUrl;
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: base, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/guides`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/tools`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${base}/categories`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
-    { url: `${base}/tags`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.5 },
-    { url: `${base}/search`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
+    {
+      url: base,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${base}/guides`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${base}/tools`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${base}/categories`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/tags`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    {
+      url: `${base}/search`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    // YC launch vertical slice pages
+    {
+      url: `${base}/launch`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${base}/pricing`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.75,
+    },
+    {
+      url: `${base}/repo-intelligence`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/impact`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.65,
+    },
+    {
+      url: `${base}/demo`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.55,
+    },
+    {
+      url: `${base}/demo/dashboard`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.45,
+    },
   ];
 
   let guidePages: MetadataRoute.Sitemap = [];
@@ -71,5 +138,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // ignore
   }
 
-  return [...staticPages, ...guidePages, ...toolPages, ...categoryPages, ...tagPages];
+  return [
+    ...staticPages,
+    ...guidePages,
+    ...toolPages,
+    ...categoryPages,
+    ...tagPages,
+  ];
 }

@@ -1,7 +1,19 @@
 import { Badge, Card, Container } from "@devatlas/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../../components/layout/app-page-shell";
+
+export const metadata: Metadata = {
+  title: "Demo",
+  description:
+    "Interactive live demo of DevAtlas: repo intelligence dashboard, impact analysis, smart search, and architecture visualizations. No sign-up required.",
+  openGraph: {
+    title: "DevAtlas Demo",
+    description:
+      "Explore live repo intelligence, impact maps, and AI features.",
+  },
+};
 
 const demoFeatures = [
   {

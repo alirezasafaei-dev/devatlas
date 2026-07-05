@@ -1,7 +1,18 @@
 import { Badge, Card, Container } from "@devatlas/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../../components/layout/app-page-shell";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description:
+    "Simple, transparent pricing for DevAtlas. Free Hobby tier, Pro at $29/mo, and custom Enterprise plans.",
+  openGraph: {
+    title: "DevAtlas Pricing",
+    description: "Start free. Scale with your team. No hidden fees.",
+  },
+};
 
 const tiers = [
   {

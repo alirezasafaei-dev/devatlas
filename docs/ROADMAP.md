@@ -1,7 +1,9 @@
 # DevAtlas Production Roadmap
 
-آخرین بازبینی: 1405/02/02 (2026-04-22)
+آخرین بازبینی: 1405/04/14 (2026-07-05)
 وضعیت مبنا: بر اساس ساختار واقعی ریپو، اسکریپت های `package.json`، مسیرهای فعال `apps/api` و `apps/web`، و آرتیفکت های موجود در `infra/docker`
+
+**Recent:** YC launch vertical slice completed (landing updates, /launch, /pricing, /impact, /repo-intelligence, /demo pages + navigation + sitemap + metadata). All verifies green. Production already live.
 
 این فایل تنها منبع تصمیم گیری برای اجرای پروژه تا رسیدن به استقرار production است. هدف این roadmap اضافه کردن «مستندات بیشتر» نیست؛ هدف، تبدیل وضعیت فعلی ریپو به یک محصول قابل استقرار، قابل پشتیبانی و قابل توسعه است.
 
@@ -320,6 +322,7 @@
 | Done | P1 | STAGING-PIPE-01: pipeline قابل ردیابی staging با artifact و commit SHA | Platform | CI-01, RUNBOOK-01 | deploy staging قابل رهگیری، smoke و rollback باشد | `pnpm deploy:staging -- --skip-deploy --insecure` |
 | Done | P1 | STAGING-DATA-01: seed, backup/restore rehearsal و DB lifecycle شبیه prod | Platform | STAGING-PIPE-01 | staging از نظر data lifecycle شبیه production شود | staging dry-run |
 | Done | P2 | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist | Platform | همه آیتم های قبلی | release candidate برای production gate آماده باشد | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
+| Done | P2 | LAUNCH-01: YC launch vertical slice (new pages: launch/pricing/impact/repo-intel/demo, nav, sitemap, metadata) | Web | CUTOVER-01 | new surfaces production-ready, SEO covered, verifies pass | `pnpm verify:web && pnpm build:web` |
 
 ### 4.2) قانون انتخاب کار بعدی
 

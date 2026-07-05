@@ -1,7 +1,19 @@
 import { Badge, Card, Container } from "@devatlas/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../../components/layout/app-page-shell";
+
+export const metadata: Metadata = {
+  title: "Launch",
+  description:
+    "DevAtlas public launch: repo intelligence, impact analysis, architecture maps, AI insights, and demo. See what's shipped and the roadmap ahead.",
+  openGraph: {
+    title: "DevAtlas Launch",
+    description:
+      "Repo intelligence, impact analysis, live architecture maps, and AI-powered developer tools — now available.",
+  },
+};
 
 const milestones = [
   {
