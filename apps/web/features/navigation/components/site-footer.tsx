@@ -5,6 +5,15 @@ import { webEnv } from "../../../lib/env";
 
 const footerLinks = [
   {
+    title: "Product",
+    links: [
+      { href: "/repo-intelligence", label: "Intelligence" },
+      { href: "/impact", label: "Impact" },
+      { href: "/demo", label: "Demo" },
+      { href: "/pricing", label: "Pricing" },
+    ],
+  },
+  {
     title: "Content",
     links: [
       { href: "/guides", label: "Guides" },
@@ -17,6 +26,7 @@ const footerLinks = [
     title: "Platform",
     links: [
       { href: "/search", label: "Search" },
+      { href: "/launch", label: "Launch" },
       { href: `${webEnv.apiBaseUrl}/api/v1/health/ready`, label: "API Status" },
       { href: webEnv.apiBaseUrl, label: "API Docs" },
     ],
@@ -41,8 +51,8 @@ export function SiteFooter(): React.JSX.Element {
               DevAtlas
             </Link>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              Comprehensive developer knowledge platform with guides, tools, and
-              resources for modern software engineering.
+              Repo intelligence platform. Automatically map, measure, and
+              monitor your codebase.
             </p>
           </div>
 
