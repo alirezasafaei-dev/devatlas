@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@devatlas/api-client": "workspace:*",
+    "@devatlas/types": "workspace:*",
     "@devatlas/ui": "workspace:*",
     "cmdk": "1.1.1",
     "date-fns": "4.4.0",
@@ -42,6 +43,7 @@
     "@types/react-dom": "19.2.3",
     "@typescript-eslint/eslint-plugin": "8.62.1",
     "@typescript-eslint/parser": "8.62.1",
+    "@tailwindcss/postcss": "4.3.2",
     "autoprefixer": "10.5.2",
     "eslint": "10.6.0",
     "jsdom": "^29.1.1",

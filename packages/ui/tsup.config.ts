@@ -19,12 +19,9 @@ export default defineConfig({
 
   outDir: "dist",
 
-  external: [
-    "react",
-    "react-dom"
-  ],
+  external: ["react", "react-dom"],
 
   esbuildOptions(options) {
     options.jsx = "automatic";
-  }
+  },
 });
