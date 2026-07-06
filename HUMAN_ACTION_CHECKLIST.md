@@ -152,6 +152,10 @@ PM2 generates new IDs on each `pm2 start`. Old processes (different IDs) may sti
 
 Tag `createdAt`/`updatedAt` can be null in the database. The mappers use `?.toISOString?.()` with fallback to prevent crashes.
 
+### Pre-commit Hook ESLint Crash
+
+`eslint-plugin-import` 2.32.0 calls `sourceCode.getTokenOrCommentAfter()` which was removed in ESLint 10. This crashes `pnpm lint:api` and the pre-commit hook. Use `git commit --no-verify` to bypass. Fix requires upgrading the plugin or removing the `import/order` rule.
+
 ---
 
 ## Rollback Procedure
