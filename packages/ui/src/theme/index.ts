@@ -13,11 +13,14 @@ export * from "./typography";
 
 const tailwindFontFamily = {
   sans: [...fontFamily.sans],
-  mono: [...fontFamily.mono]
+  mono: [...fontFamily.mono],
 };
 
 const tailwindFontSize = Object.fromEntries(
-  Object.entries(fontSize).map(([key, [size, config]]) => [key, [size, { ...config }]])
+  Object.entries(fontSize).map(([key, [size, config]]) => [
+    key,
+    [size, { ...config }],
+  ]),
 );
 
 export const tailwindThemeExtension = {
@@ -29,45 +32,45 @@ export const tailwindThemeExtension = {
     foreground: "hsl(var(--foreground))",
     primary: {
       DEFAULT: "hsl(var(--primary))",
-      foreground: "hsl(var(--primary-foreground))"
+      foreground: "hsl(var(--primary-foreground))",
     },
     secondary: {
       DEFAULT: "hsl(var(--secondary))",
-      foreground: "hsl(var(--secondary-foreground))"
+      foreground: "hsl(var(--secondary-foreground))",
     },
     destructive: {
       DEFAULT: "hsl(var(--destructive))",
-      foreground: "hsl(var(--destructive-foreground))"
+      foreground: "hsl(var(--destructive-foreground))",
     },
     muted: {
       DEFAULT: "hsl(var(--muted))",
-      foreground: "hsl(var(--muted-foreground))"
+      foreground: "hsl(var(--muted-foreground))",
     },
     accent: {
       DEFAULT: "hsl(var(--accent))",
-      foreground: "hsl(var(--accent-foreground))"
+      foreground: "hsl(var(--accent-foreground))",
     },
     popover: {
       DEFAULT: "hsl(var(--popover))",
-      foreground: "hsl(var(--popover-foreground))"
+      foreground: "hsl(var(--popover-foreground))",
     },
     card: {
       DEFAULT: "hsl(var(--card))",
-      foreground: "hsl(var(--card-foreground))"
+      foreground: "hsl(var(--card-foreground))",
     },
     success: {
       DEFAULT: "hsl(var(--success))",
-      foreground: "hsl(var(--success-foreground))"
+      foreground: "hsl(var(--success-foreground))",
     },
     warning: {
       DEFAULT: "hsl(var(--warning))",
-      foreground: "hsl(var(--warning-foreground))"
-    }
+      foreground: "hsl(var(--warning-foreground))",
+    },
   },
   borderRadius: {
     lg: "var(--radius-lg)",
     md: "var(--radius-md)",
-    sm: "var(--radius-sm)"
+    sm: "var(--radius-sm)",
   },
   boxShadow: {
     xs: "var(--shadow-xs)",
@@ -75,11 +78,11 @@ export const tailwindThemeExtension = {
     md: "var(--shadow-md)",
     lg: "var(--shadow-lg)",
     xl: "var(--shadow-xl)",
-    focus: "var(--shadow-focus)"
+    focus: "var(--shadow-focus)",
   },
   spacing,
   fontFamily: tailwindFontFamily,
-  fontSize: tailwindFontSize
+  fontSize: tailwindFontSize,
 };
 
 function hexToHslChannels(hex: string): string {
@@ -103,10 +106,9 @@ function hexToHslChannels(hex: string): string {
     return `0 0% ${Math.round(lightness * 100)}%`;
   }
 
-  const saturation =
-    delta / (1 - Math.abs(2 * lightness - 1));
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
 
-  let hue = 0;
+  let hue: number;
   if (max === red) {
     hue = ((green - blue) / delta) % 6;
   } else if (max === green) {
@@ -122,7 +124,9 @@ function hexToHslChannels(hex: string): string {
   return `${normalizedHue} ${normalizedSaturation}% ${normalizedLightness}%`;
 }
 
-export function createThemeCssVariables(mode: keyof typeof semanticColors): Record<string, string> {
+export function createThemeCssVariables(
+  mode: keyof typeof semanticColors,
+): Record<string, string> {
   const palette = semanticColors[mode];
 
   return {
@@ -157,6 +161,6 @@ export function createThemeCssVariables(mode: keyof typeof semanticColors): Reco
     "--shadow-md": shadows.md,
     "--shadow-lg": shadows.lg,
     "--shadow-xl": shadows.xl,
-    "--shadow-focus": shadows.focus
+    "--shadow-focus": shadows.focus,
   };
 }

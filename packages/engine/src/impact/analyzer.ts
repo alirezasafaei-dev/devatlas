@@ -133,7 +133,7 @@ export class ImpactAnalyzer {
     if (!node) return 0;
 
     // Base risk from node type
-    let baseRisk = 10;
+    let baseRisk: number;
     switch (node.type) {
       case "controller":
         baseRisk = 40;

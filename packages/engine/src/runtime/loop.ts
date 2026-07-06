@@ -116,8 +116,6 @@ export class RuntimeLoop {
     let changed = 0;
     let unchanged = 0;
     let added = 0;
-    let removed = 0;
-
     for (const file of files) {
       const relativePath = relative(this.config.rootDir, file);
       try {
@@ -149,7 +147,7 @@ export class RuntimeLoop {
       }
     }
 
-    removed = previousKeys.size;
+    const removed = previousKeys.size;
 
     const snapshot = this.store.createSnapshot(
       this.graphBuilder.getGraph().nodes,
