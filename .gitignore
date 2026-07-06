@@ -14,6 +14,12 @@ build/
 *.tsbuildinfo
 next-env.d.ts
 
+# --- Workspace Package Build Artifacts ---
+packages/*/src/**/*.js
+packages/*/src/**/*.js.map
+packages/*/src/**/*.d.ts
+packages/*/src/**/*.d.ts.map
+
 # --- Database (Prisma) ---
 # Ignore local SQLite files if used
 *.db
