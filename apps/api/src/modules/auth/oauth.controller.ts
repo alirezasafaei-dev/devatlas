@@ -1,6 +1,5 @@
-import { Controller, Get, Injectable, Query, Req, Res } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import type { Request, Response } from "express";
 
 import { AuthService } from "./auth.service";
 

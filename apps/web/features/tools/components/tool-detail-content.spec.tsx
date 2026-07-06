@@ -1,9 +1,13 @@
 import type { ToolDetail } from "@devatlas/types";
 import { ToolStatus } from "@devatlas/types";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ToolDetailContent } from "./tool-detail-content";
+
+vi.mock("../../ai/components/ai-summary-loader", () => ({
+  AiSummaryLoader: () => <div>AI Summary Loader</div>,
+}));
 
 const mockTool: ToolDetail = {
   id: "1",
@@ -106,27 +110,8 @@ describe("ToolDetailContent", () => {
     expect(screen.getByText("No tags assigned.")).toBeInTheDocument();
   });
 
-  it("renders AI summary when provided", () => {
-    render(
-      <ToolDetailContent
-        tool={mockTool}
-        summary={{
-          id: "1",
-          contentType: "tool",
-          contentId: "1",
-          slug: "tailwindcss",
-          title: "Tailwind CSS",
-          summary: "AI summary text",
-          model: "deterministic-local-v1",
-          createdAt: "2026-01-01",
-        }}
-      />,
-    );
-    expect(screen.getByText("AI Summary")).toBeInTheDocument();
-  });
-
-  it("does not render AI summary when not provided", () => {
+  it("renders lazy AI summary loader", () => {
     render(<ToolDetailContent tool={mockTool} />);
-    expect(screen.queryByText("AI Summary")).not.toBeInTheDocument();
+    expect(screen.getByText("AI Summary Loader")).toBeInTheDocument();
   });
 });

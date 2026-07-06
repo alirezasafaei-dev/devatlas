@@ -13,9 +13,9 @@ import {
 
 import { ApiKeyGuard } from "../../common/security/api-key.guard";
 
-import { CreateGuideDto } from "./dto/create-guide.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { GuideQueryDto } from "./dto/guide-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports
-import { UpdateGuideDto } from "./dto/update-guide.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports
+import { CreateGuideDto } from "./dto/create-guide.dto";
+import { GuideQueryDto } from "./dto/guide-query.dto";
+import { UpdateGuideDto } from "./dto/update-guide.dto";
 import { GuidesService } from "./guides.service";
 
 @Controller("guides")

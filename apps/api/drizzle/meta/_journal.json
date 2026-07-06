@@ -29,6 +29,13 @@
       "when": 1783335770380,
       "tag": "0003_tearful_madripoor",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1783340000000,
+      "tag": "0004_email_verification_tokens",
+      "breakpoints": true
     }
   ]
 }

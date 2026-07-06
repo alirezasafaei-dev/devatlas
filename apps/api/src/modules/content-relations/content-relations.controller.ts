@@ -1,10 +1,18 @@
 import type { ContentRelation, RelatedContentItem } from "@devatlas/types";
-import { Body, Controller, Get, Inject, Param, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
 
 import { ApiKeyGuard } from "../../common/security/api-key.guard";
 
 import { ContentRelationsService } from "./content-relations.service";
-import { CreateContentRelationDto } from "./dto/create-content-relation.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { CreateContentRelationDto } from "./dto/create-content-relation.dto";
 
 @Controller()
 export class ContentRelationsController {

@@ -43,6 +43,13 @@ export default tseslint.config(
   },
 
   {
+    files: ["apps/api/**/*.ts"],
+    rules: {
+      "@typescript-eslint/consistent-type-imports": "off"
+    }
+  },
+
+  {
     plugins: {
       import: pluginImport
     },
@@ -54,14 +61,9 @@ export default tseslint.config(
     rules: {
       "import/no-unresolved": "error",
       "import/no-cycle": "error",
-      "import/order": [
-        "error",
-        {
-          groups: ["builtin", "external", "internal", "parent", "sibling", "index"],
-          alphabetize: { order: "asc", caseInsensitive: true },
-          "newlines-between": "always"
-        }
-      ]
+      // Disabled: eslint-plugin-import 2.32 is incompatible with ESLint 10
+      // (sourceCode.getTokenOrCommentBefore/After removed). Re-enable after plugin upgrade.
+      "import/order": "off"
     }
   },
 

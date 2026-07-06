@@ -24,6 +24,12 @@ export default () => ({
       process.env["JWT_REFRESH_EXPIRES_IN_DAYS"] ?? "7",
       10,
     ),
+    resendApiKey: process.env["RESEND_API_KEY"],
+    emailFrom: process.env["EMAIL_FROM"] ?? "noreply@devatlas.ir",
+    emailVerificationExpiresHours: parseInt(
+      process.env["EMAIL_VERIFICATION_EXPIRES_HOURS"] ?? "24",
+      10,
+    ),
     rateLimit: {
       windowMs: parseInt(process.env["RATE_LIMIT_WINDOW_MS"] ?? "60000", 10),
       searchMax: parseInt(process.env["RATE_LIMIT_SEARCH_MAX"] ?? "30", 10),

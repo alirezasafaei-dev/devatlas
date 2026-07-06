@@ -7,19 +7,14 @@ import { GuidesList } from "../../features/guides/components/guides-list";
 import { ListFilters } from "../../features/guides/components/list-filters";
 import { Pagination } from "../../features/guides/components/pagination";
 import { getTaxonomyFilters, parseGuideListParams } from "../../lib/list-page";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Guides",
   description:
     "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
-  openGraph: {
-    title: "Guides",
-    description:
-      "Browse developer guides and tutorials covering frontend, backend, DevOps, and more.",
-  },
-};
+  path: "/guides",
+});
 
 type GuidesPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -38,29 +33,21 @@ export default async function GuidesPage({ searchParams }: GuidesPageProps) {
   const params = await searchParams;
   const queryParams = parseGuideListParams(params);
 
-  let response: Awaited<ReturnType<typeof getGuides>> = {
+  const fetched = await Promise.all([
+    getGuides(queryParams),
+    getTaxonomyFilters(),
+  ]).catch(() => null);
+
+  const response: Awaited<ReturnType<typeof getGuides>> = fetched?.[0] ?? {
     data: [],
     meta: emptyMeta,
   };
-  let taxonomy: Awaited<ReturnType<typeof getTaxonomyFilters>> = {
-    categories: { data: [], meta: emptyMeta },
-    tags: { data: [], meta: emptyMeta },
-    groups: [],
-  };
-
-  try {
-    [response, taxonomy] = await Promise.all([
-      getGuides(queryParams),
-      getTaxonomyFilters(),
-    ]);
-  } catch {
-    response = { data: [], meta: emptyMeta };
-    taxonomy = {
+  const taxonomy: Awaited<ReturnType<typeof getTaxonomyFilters>> =
+    fetched?.[1] ?? {
       categories: { data: [], meta: emptyMeta },
       tags: { data: [], meta: emptyMeta },
       groups: [],
     };
-  }
 
   return (
     <AppPageShell>

@@ -6,6 +6,7 @@ import { DatabaseModule } from "../database/database.module";
 
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
+import { EmailService } from "./email.service";
 import { JwtStrategy } from "./jwt.strategy";
 import { OAuthClient } from "./oauth.controller";
 
@@ -25,7 +26,7 @@ import { OAuthClient } from "./oauth.controller";
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, OAuthClient],
+  providers: [AuthService, EmailService, JwtStrategy, OAuthClient],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

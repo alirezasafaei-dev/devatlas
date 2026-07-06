@@ -11,6 +11,7 @@ interface AuthUser {
   displayName: string | null;
   avatarUrl: string | null;
   role: string;
+  emailVerifiedAt: string | null;
 }
 
 interface AuthResponse {
@@ -20,14 +21,29 @@ interface AuthResponse {
 
 const BASE = webEnv.apiBaseUrl;
 
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(
-      body.message || body.error?.message || `HTTP ${res.status}`,
-    );
+function formatApiError(body: {
+  message?: string;
+  error?: { message?: string | string[] };
+}): string {
+  const message = body.error?.message ?? body.message;
+  if (Array.isArray(message)) {
+    return message.join(", ");
   }
-  return res.json();
+  return message || "Request failed";
+}
+
+async function handleResponse<T>(res: Response): Promise<T> {
+  const body = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(formatApiError(body));
+  }
+
+  if (body && typeof body === "object" && "data" in body) {
+    return body.data as T;
+  }
+
+  return body as T;
 }
 
 export const authApi = {
@@ -77,5 +93,28 @@ export const authApi = {
       },
     });
     return handleResponse<AuthUser>(res);
+  },
+
+  async verifyEmail(token: string): Promise<{ user: AuthUser }> {
+    const res = await fetch(`${BASE}/api/v1/auth/verify-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    return handleResponse<{ user: AuthUser }>(res);
+  },
+
+  async resendVerification(accessToken: string): Promise<void> {
+    const res = await fetch(`${BASE}/api/v1/auth/resend-verification`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(formatApiError(body));
+    }
   },
 };

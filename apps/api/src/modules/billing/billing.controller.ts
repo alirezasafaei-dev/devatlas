@@ -16,10 +16,10 @@ import { AuthGuard } from "@nestjs/passport";
 import { and, eq } from "drizzle-orm";
 import type { Request, Response } from "express";
 
-import { DrizzleService } from "../database/drizzle.service";
+import type { DrizzleService } from "../database/drizzle.service";
 import { members, organizations } from "../../db/schema";
 
-import { BillingService } from "./billing.service";
+import type { BillingService } from "./billing.service";
 import { getPlan, PLANS } from "./plans";
 
 @Controller("billing")

@@ -14,7 +14,7 @@ import { RateLimit } from "../../common/security/rate-limit.decorator";
 import { RateLimitGuard } from "../../common/security/rate-limit.guard";
 
 import { AiService } from "./ai.service";
-import { AskAiDto } from "./dto/ask-ai.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { AskAiDto } from "./dto/ask-ai.dto";
 
 @Controller("ai")
 @UseGuards(RateLimitGuard)

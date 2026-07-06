@@ -3,7 +3,7 @@
 آخرین بازبینی: 1405/04/15 (2026-07-06)
 وضعیت مبنا: بر اساس ساختار واقعی ریپو، اسکریپت های `package.json`، مسیرهای فعال `apps/api` و `apps/web`، و آرتیفکت های موجود در `infra/docker`
 
-**Recent:** YC launch vertical slice completed + Engine/Dashboard modules for repo intelligence + Production live on devatlas.ir. All verifies green.
+**Recent:** Post-launch audit remediation (SEO canonical/og:url, ISR caching, AI summary lazy-load, email verification, GET /search, /dashboard redirect) completed 2026-07-06. Production live on devatlas.ir.
 
 این فایل تنها منبع تصمیم گیری برای اجرای پروژه تا رسیدن به استقرار production است. هدف این roadmap اضافه کردن «مستندات بیشتر» نیست؛ هدف، تبدیل وضعیت فعلی ریپو به یک محصول قابل استقرار، قابل پشتیبانی و قابل توسعه است.
 
@@ -345,6 +345,48 @@
 
 ---
 
+## Phase 6 — Post-Launch Audit Remediation
+
+هدف: رفع شکاف‌های شناسایی‌شده در ممیزی production اول (devatlas.ir) بدون feature creep.
+
+### 6.1 SEO و metadata ✅ Done
+
+- helper واحد `buildPageMetadata` با `alternates.canonical` و `openGraph.url` per-page
+- حذف `og:url` ثابت از root layout
+- verify: `apps/web/lib/metadata.spec.ts`
+
+### 6.2 Performance و caching ✅ Done
+
+- جایگزینی `force-dynamic` با `revalidate` (3600s محتوا، 300s search)
+- `cache()` برای dedup واکشی slug در metadata + page
+- AI summary به client-side lazy-load منتقل شد (خارج از critical SSR path)
+- `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400` برای صفحات عمومی
+- `HttpClient` با `defaultNext.revalidate` برای fetch cache در Next.js
+
+### 6.3 Auth و dashboard UX ✅ Done
+
+- `/dashboard` → redirect به `/demo/dashboard`
+- flow تأیید ایمیل: register → token → `POST /auth/verify-email` + صفحات `/auth/verify-email*`
+- `EmailService` با Resend (اختیاری) یا log link در dev
+- migration `0004_email_verification_tokens`
+- اصلاح unwrap پاسخ API در web auth client
+
+### 6.4 API ergonomics ✅ Done
+
+- `GET /api/v1/search?query=...&limit=...` علاوه بر POST
+- تست integration در `api-contract.spec.ts`
+- قرارداد در `docs/API-CONTRACE.md`
+
+### 6.5 Engine readiness (عملیاتی — نیاز به config سرور)
+
+- `engine: not_ready` در VPS طبیعی است تا `ENGINE_ROOT_DIR` به ریشه monorepo اشاره کند
+- env contract در `.env.example` و `apps/api/.env.example` مستند شد
+- فعال‌سازی: set `ENGINE_ROOT_DIR=/path/to/devatlas` + restart API + health check `engine: ready`
+
+خروجی این فاز: ممیزی P0/P1 بسته شد؛ engine activation یک گام deploy/env باقی مانده ✅ (به‌جز engine config روی VPS)
+
+---
+
 ## 4) بک لاگ اجرایی اولویت دار
 
 این ها کارهایی هستند که باید قبل از هر feature جدید انجام شوند:
@@ -377,6 +419,8 @@
 | Done  | P2       | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist                                     | Platform | همه آیتم های قبلی     | release candidate برای production gate آماده باشد                                                                                                                          | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`                    |
 | Done  | P2       | LAUNCH-01: YC launch vertical slice (new pages: launch/pricing/impact/repo-intel/demo, nav, sitemap, metadata) | Web      | CUTOVER-01            | new surfaces production-ready, SEO covered, verifies pass                                                                                                                  | `pnpm verify:web && pnpm build:web`                                         |
 | Done  | P2       | ENGINE-01: Engine module برای AST complexity و impact scoring و Dashboard                                      | API/Web  | CUTOVER-01            | engine با persistence و semantic search فعال است؛ dashboard metrics از health API قابل مصرف است                                                                            | `pnpm --filter @devatlas/api test && pnpm --filter @devatlas/web test`      |
+| Done  | P1       | AUDIT-01: Post-launch remediation (SEO, ISR, lazy AI, email verify, GET search, dashboard redirect)             | Web/API  | LAUNCH-01             | og:url per-page؛ detail pages <3s warm؛ email verification flow؛ GET search 200؛ /dashboard redirect                                                                        | `pnpm verify:web && pnpm verify:api`                                        |
+| Now   | P1       | ENGINE-DEPLOY-01: فعال‌سازی engine روی VPS production                                                          | Platform | AUDIT-01              | `GET /api/v1/health` → `engine: ready`؛ repo-intelligence/impact surfaces داده واقعی نشان دهند                                                                             | `pnpm health` + smoke روی `/api/v1/engine/score`                            |
 
 ### 4.2) قانون انتخاب کار بعدی
 

@@ -9,8 +9,7 @@ import { GuidesList } from "../../../features/guides/components/guides-list";
 import { getTagBySlug } from "../../../features/tags/api/get-tag-by-slug";
 import { getTools } from "../../../features/tools/api/get-tools";
 import { ToolsList } from "../../../features/tools/components/tools-list";
-
-export const dynamic = "force-dynamic";
+import { buildPageMetadata } from "../../../lib/metadata";
 
 type TagPageProps = {
   params: Promise<{ slug: string }>;
@@ -23,14 +22,11 @@ export async function generateMetadata({
   const { slug } = await params;
   try {
     const tag = await getTagBySlug(slug);
-    return {
+    return buildPageMetadata({
       title: tag.name,
       description: `Content tagged with ${tag.name} on DevAtlas.`,
-      openGraph: {
-        title: tag.name,
-        description: `Content tagged with ${tag.name} on DevAtlas.`,
-      },
-    };
+      path: `/tags/${slug}`,
+    });
   } catch {
     return { title: "Tag Not Found" };
   }

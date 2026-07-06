@@ -5,17 +5,13 @@ import { ContentPageSection } from "../../components/layout/content-page-section
 import { Pagination } from "../../features/guides/components/pagination";
 import { getTags } from "../../features/tags/api/get-tags";
 import { TagsList } from "../../features/tags/components/tags-list";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Tags",
   description: "Browse all tags used to categorize content on DevAtlas.",
-  openGraph: {
-    title: "Tags",
-    description: "Browse all tags used to categorize content on DevAtlas.",
-  },
-};
+  path: "/tags",
+});
 
 type TagsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -34,16 +30,13 @@ export default async function TagsPage({ searchParams }: TagsPageProps) {
   const params = await searchParams;
   const page = Number(params["page"] || "1");
 
-  let response: {
+  const response: {
     data: Awaited<ReturnType<typeof getTags>>["data"];
     meta: typeof emptyMeta;
-  } = { data: [], meta: emptyMeta };
-
-  try {
-    response = await getTags({ page, limit: 50 });
-  } catch {
-    response = { data: [], meta: emptyMeta };
-  }
+  } = (await getTags({ page, limit: 50 }).catch(() => null)) ?? {
+    data: [],
+    meta: emptyMeta,
+  };
 
   return (
     <AppPageShell>

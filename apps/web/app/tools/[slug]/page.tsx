@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppPageShell } from "../../../components/layout/app-page-shell";
-import { getAiSummary } from "../../../features/ai/api/get-ai-summary";
 import { getRelatedTools } from "../../../features/tools/api/get-related-tools";
 import { getToolBySlug } from "../../../features/tools/api/get-tool-by-slug";
 import { ToolDetailContent } from "../../../features/tools/components/tool-detail-content";
+import { buildPageMetadata } from "../../../lib/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 type ToolPageProps = {
   params: Promise<{ slug: string }>;
@@ -20,20 +20,17 @@ export async function generateMetadata({
 
   try {
     const tool = await getToolBySlug(slug);
-    return {
+    const description = tool.description || `Explore ${tool.name} on DevAtlas.`;
+    return buildPageMetadata({
       title: tool.name,
-      description: tool.description || `Explore ${tool.name} on DevAtlas.`,
+      description,
+      path: `/tools/${slug}`,
       openGraph: {
         title: tool.name,
-        description: tool.description || `Explore ${tool.name} on DevAtlas.`,
+        description,
         type: "article",
       },
-      twitter: {
-        card: "summary",
-        title: tool.name,
-        description: tool.description || `Explore ${tool.name} on DevAtlas.`,
-      },
-    };
+    });
   } catch {
     return {
       title: "Tool Not Found",
@@ -44,16 +41,15 @@ export async function generateMetadata({
 export default async function ToolPage({ params }: ToolPageProps) {
   const { slug } = await params;
 
-  let tool;
-  let related = [];
-  let summary = null;
-
   try {
-    tool = await getToolBySlug(slug);
-    [related, summary] = await Promise.all([
-      getRelatedTools(tool.id),
-      getAiSummary("tool", slug).catch(() => null),
-    ]);
+    const tool = await getToolBySlug(slug);
+    const related = await getRelatedTools(tool.id);
+
+    return (
+      <AppPageShell>
+        <ToolDetailContent tool={tool} related={related} />
+      </AppPageShell>
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
 
@@ -63,10 +59,4 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
     throw error;
   }
-
-  return (
-    <AppPageShell>
-      <ToolDetailContent tool={tool} summary={summary} related={related} />
-    </AppPageShell>
-  );
 }

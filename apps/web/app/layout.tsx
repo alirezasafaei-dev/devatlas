@@ -6,11 +6,11 @@ import { webEnv } from "../lib/env";
 import "./globals.css";
 
 export const viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: "(prefers-color-scheme: light)", color: "white" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "DevAtlas",
-    url: webEnv.siteUrl,
   },
   twitter: {
     card: "summary_large_image",

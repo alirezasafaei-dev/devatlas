@@ -3,16 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../../components/layout/app-page-shell";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Pricing",
   description:
     "Simple, transparent pricing for DevAtlas. Free Hobby tier, Pro at $29/mo, and custom Enterprise plans.",
+  path: "/pricing",
   openGraph: {
     title: "DevAtlas Pricing",
     description: "Start free. Scale with your team. No hidden fees.",
   },
-};
+});
 
 const tiers = [
   {

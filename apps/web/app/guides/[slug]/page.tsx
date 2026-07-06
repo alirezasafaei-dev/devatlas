@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppPageShell } from "../../../components/layout/app-page-shell";
-import { getAiSummary } from "../../../features/ai/api/get-ai-summary";
 import { getGuideBySlug } from "../../../features/guides/api/get-guide-by-slug";
 import { getRelatedGuides } from "../../../features/guides/api/get-related-guides";
 import { GuideDetailContent } from "../../../features/guides/components/guide-detail-content";
+import { buildPageMetadata } from "../../../lib/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 type GuidePageProps = {
   params: Promise<{ slug: string }>;
@@ -20,20 +20,16 @@ export async function generateMetadata({
 
   try {
     const guide = await getGuideBySlug(slug);
-    return {
+    return buildPageMetadata({
       title: guide.title,
       description: guide.description,
+      path: `/guides/${slug}`,
       openGraph: {
         title: guide.title,
         description: guide.description,
         type: "article",
       },
-      twitter: {
-        card: "summary",
-        title: guide.title,
-        description: guide.description,
-      },
-    };
+    });
   } catch {
     return {
       title: "Guide Not Found",
@@ -44,16 +40,15 @@ export async function generateMetadata({
 export default async function GuidePage({ params }: GuidePageProps) {
   const { slug } = await params;
 
-  let guide;
-  let related = [];
-  let summary = null;
-
   try {
-    guide = await getGuideBySlug(slug);
-    [related, summary] = await Promise.all([
-      getRelatedGuides(guide.id),
-      getAiSummary("guide", slug).catch(() => null),
-    ]);
+    const guide = await getGuideBySlug(slug);
+    const related = await getRelatedGuides(guide.id);
+
+    return (
+      <AppPageShell>
+        <GuideDetailContent guide={guide} related={related} />
+      </AppPageShell>
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
 
@@ -63,10 +58,4 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
     throw error;
   }
-
-  return (
-    <AppPageShell>
-      <GuideDetailContent guide={guide} summary={summary} related={related} />
-    </AppPageShell>
-  );
 }

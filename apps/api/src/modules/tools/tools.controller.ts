@@ -14,9 +14,9 @@ import {
 
 import { ApiKeyGuard } from "../../common/security/api-key.guard";
 
-import { CreateToolDto } from "./dto/create-tool.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { ToolQueryDto } from "./dto/tool-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { UpdateToolDto } from "./dto/update-tool.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { CreateToolDto } from "./dto/create-tool.dto";
+import { ToolQueryDto } from "./dto/tool-query.dto";
+import { UpdateToolDto } from "./dto/update-tool.dto";
 import { ToolsService } from "./tools.service";
 
 @Controller("tools")

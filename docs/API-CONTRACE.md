@@ -367,7 +367,18 @@ Request payload:
 }
 ```
 
-Response payload:
+### `GET /api/v1/search`
+
+Query params:
+
+```ts
+{
+  query: string;
+  limit?: number; // default: 10
+}
+```
+
+Response payload (same shape for POST and GET):
 
 ```ts
 {
@@ -458,6 +469,26 @@ Create payload:
 ```
 
 Update payload is the same shape with all fields optional.
+
+## Auth
+
+### `POST /api/v1/auth/register`
+
+Creates a user and sends an email verification link. OAuth sign-ups mark `emailVerifiedAt` immediately.
+
+### `POST /api/v1/auth/verify-email`
+
+Request payload:
+
+```ts
+{
+  token: string;
+}
+```
+
+### `POST /api/v1/auth/resend-verification`
+
+Requires `Authorization: Bearer <accessToken>`. Re-sends the verification email for the authenticated user when `emailVerifiedAt` is null.
 
 ## Error Codes In Active Use
 

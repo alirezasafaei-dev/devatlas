@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Card, Container } from "@devatlas/ui";
+import { Card, Container } from "@devatlas/ui";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";

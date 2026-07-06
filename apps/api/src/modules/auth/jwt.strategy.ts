@@ -1,10 +1,10 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import type { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { eq } from "drizzle-orm";
 import { ExtractJwt, Strategy } from "passport-jwt";
 
-import { DrizzleService } from "../database/drizzle.service";
+import type { DrizzleService } from "../database/drizzle.service";
 import { users } from "../../db/schema";
 
 interface JwtPayload {

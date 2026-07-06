@@ -152,9 +152,49 @@ PM2 generates new IDs on each `pm2 start`. Old processes (different IDs) may sti
 
 Tag `createdAt`/`updatedAt` can be null in the database. The mappers use `?.toISOString?.()` with fallback to prevent crashes.
 
-### Pre-commit Hook ESLint Crash
+### Pre-commit Hook ESLint
 
-`eslint-plugin-import` 2.32.0 calls `sourceCode.getTokenOrCommentAfter()` which was removed in ESLint 10. This crashes `pnpm lint:api` and the pre-commit hook. Use `git commit --no-verify` to bypass. Fix requires upgrading the plugin or removing the `import/order` rule.
+`import/order` is disabled in `eslint.config.mjs` (eslint-plugin-import 2.32 incompatible with ESLint 10). `pnpm lint` should pass normally.
+
+---
+
+## Final Deploy Checklist (2026-07-06)
+
+Before `pnpm deploy`, ensure VPS env files include:
+
+```bash
+# apps/api shared env (api.env)
+CLIENT_URL=https://devatlas.ir
+ENGINE_ROOT_DIR=/var/www/devatlas/current
+ENGINE_SOURCE_DIRS=apps,packages
+RESEND_API_KEY=          # optional; logs verification link if empty
+EMAIL_FROM=noreply@devatlas.ir
+```
+
+Deploy sequence:
+
+```bash
+# 1. Commit all changes locally
+git add -A && git commit -m "feat: post-audit deploy prep (SEO, ISR, auth, org security)"
+
+# 2. Pre-flight
+pnpm verify:web && pnpm verify:api && pnpm build
+
+# 3. Deploy (runs db:migrate including 0004_email_verification_tokens)
+pnpm deploy
+
+# 4. Post-deploy smoke
+pnpm search:smoke -- --api https://api.devatlas.ir
+curl -s https://api.devatlas.ir/api/v1/health | jq '.data.engine'
+curl -s "https://api.devatlas.ir/api/v1/search?query=react" | jq '.success'
+curl -sI https://devatlas.ir/guides | rg -i cache-control
+```
+
+Expected after deploy:
+- `GET /api/v1/search?query=...` returns 200
+- `/dashboard` and `/admin` redirect to `/demo/dashboard`
+- Page `Cache-Control` includes `s-maxage=3600`
+- `engine: ready` after `ENGINE_ROOT_DIR` is set and API restarted
 
 ---
 

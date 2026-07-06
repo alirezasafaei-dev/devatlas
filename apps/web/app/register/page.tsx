@@ -28,7 +28,11 @@ export default function RegisterPage() {
       );
       localStorage.setItem("devatlas_access_token", tokens.accessToken);
       localStorage.setItem("devatlas_refresh_token", tokens.refreshToken);
-      router.push(user.role === "admin" ? "/admin" : "/dashboard");
+      if (!user.emailVerifiedAt) {
+        router.push("/auth/verify-email-pending");
+      } else {
+        router.push(user.role === "admin" ? "/admin" : "/dashboard");
+      }
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");

@@ -7,19 +7,14 @@ import { Pagination } from "../../features/guides/components/pagination";
 import { getTools } from "../../features/tools/api/get-tools";
 import { ToolsList } from "../../features/tools/components/tools-list";
 import { getTaxonomyFilters, parseToolListParams } from "../../lib/list-page";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Tools",
   description:
     "Explore vetted developer tools with category context and quick metadata.",
-  openGraph: {
-    title: "Tools",
-    description:
-      "Explore vetted developer tools with category context and quick metadata.",
-  },
-};
+  path: "/tools",
+});
 
 type ToolsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -38,29 +33,21 @@ export default async function ToolsPage({ searchParams }: ToolsPageProps) {
   const params = await searchParams;
   const queryParams = parseToolListParams(params);
 
-  let response: Awaited<ReturnType<typeof getTools>> = {
+  const fetched = await Promise.all([
+    getTools(queryParams),
+    getTaxonomyFilters(),
+  ]).catch(() => null);
+
+  const response: Awaited<ReturnType<typeof getTools>> = fetched?.[0] ?? {
     data: [],
     meta: emptyMeta,
   };
-  let taxonomy: Awaited<ReturnType<typeof getTaxonomyFilters>> = {
-    categories: { data: [], meta: emptyMeta },
-    tags: { data: [], meta: emptyMeta },
-    groups: [],
-  };
-
-  try {
-    [response, taxonomy] = await Promise.all([
-      getTools(queryParams),
-      getTaxonomyFilters(),
-    ]);
-  } catch {
-    response = { data: [], meta: emptyMeta };
-    taxonomy = {
+  const taxonomy: Awaited<ReturnType<typeof getTaxonomyFilters>> =
+    fetched?.[1] ?? {
       categories: { data: [], meta: emptyMeta },
       tags: { data: [], meta: emptyMeta },
       groups: [],
     };
-  }
 
   return (
     <AppPageShell>

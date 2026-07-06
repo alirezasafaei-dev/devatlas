@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS DI needs runtime class for constructor injection
-import { Reflector } from "@nestjs/core"; // eslint-disable-line @typescript-eslint/consistent-type-imports
+import { ConfigService } from "@nestjs/config";
+import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
 
 import { DomainError } from "../errors/domain-error";

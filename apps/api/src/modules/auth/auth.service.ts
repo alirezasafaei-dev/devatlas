@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -11,8 +12,14 @@ import { and, eq, gte } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 
 import { DrizzleService } from "../database/drizzle.service";
-import { sessions, socialAccounts, users } from "../../db/schema";
+import {
+  emailVerificationTokens,
+  sessions,
+  socialAccounts,
+  users,
+} from "../../db/schema";
 
+import { EmailService } from "./email.service";
 import type { RegisterDto } from "./dto/register.dto";
 import type { LoginDto } from "./dto/login.dto";
 
@@ -43,6 +50,7 @@ export class AuthService {
     private readonly drizzle: DrizzleService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly emailService: EmailService,
   ) {}
 
   async register(
@@ -70,11 +78,59 @@ export class AuthService {
       .returning();
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
+    await this.issueVerificationEmail(user.id, user.email);
 
     return {
       user: this.mapUser(user),
       tokens,
     };
+  }
+
+  async verifyEmail(token: string): Promise<AuthUser> {
+    const tokenHash = EmailService.hashToken(token);
+    const [record] = await this.drizzle.db
+      .select()
+      .from(emailVerificationTokens)
+      .where(eq(emailVerificationTokens.tokenHash, tokenHash))
+      .limit(1);
+
+    if (!record || record.expiresAt < new Date()) {
+      throw new BadRequestException("Invalid or expired verification token");
+    }
+
+    const [user] = await this.drizzle.db
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(eq(users.id, record.userId))
+      .returning();
+
+    if (!user) {
+      throw new BadRequestException("User not found");
+    }
+
+    await this.drizzle.db
+      .delete(emailVerificationTokens)
+      .where(eq(emailVerificationTokens.id, record.id));
+
+    return this.mapUser(user);
+  }
+
+  async resendVerificationEmail(userId: string): Promise<void> {
+    const [user] = await this.drizzle.db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    if (user.emailVerifiedAt) {
+      throw new BadRequestException("Email already verified");
+    }
+
+    await this.issueVerificationEmail(user.id, user.email);
   }
 
   async login(dto: LoginDto): Promise<{ user: AuthUser; tokens: AuthTokens }> {
@@ -229,6 +285,37 @@ export class AuthService {
 
     const tokens = await this.generateTokens(user.id, user.email, user.role);
     return { user: this.mapUser(user), tokens };
+  }
+
+  private async issueVerificationEmail(
+    userId: string,
+    email: string,
+  ): Promise<void> {
+    const plainToken = randomBytes(32).toString("hex");
+    const tokenHash = EmailService.hashToken(plainToken);
+    const expiresHours = this.configService.get<number>(
+      "app.emailVerificationExpiresHours",
+      24,
+    );
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + expiresHours);
+
+    await this.drizzle.db
+      .delete(emailVerificationTokens)
+      .where(eq(emailVerificationTokens.userId, userId));
+
+    await this.drizzle.db.insert(emailVerificationTokens).values({
+      userId,
+      tokenHash,
+      expiresAt,
+    });
+
+    const clientUrl = this.configService.get<string>(
+      "app.clientUrl",
+      "http://localhost:3000",
+    );
+    const verificationUrl = `${clientUrl}/auth/verify-email?token=${plainToken}`;
+    await this.emailService.sendVerificationEmail(email, verificationUrl);
   }
 
   private async generateTokens(

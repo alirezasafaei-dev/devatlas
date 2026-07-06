@@ -5,14 +5,14 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, eq, ne, or, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 
 import { DrizzleService } from "../database/drizzle.service";
 import { invitations, members, organizations, users } from "../../db/schema";
 import type { CreateOrgDto } from "./dto/create-org.dto";
-import type { UpdateOrgDto } from "./dto/update-org.dto";
 import type { InviteMemberDto } from "./dto/invite.dto";
+import type { UpdateOrgDto } from "./dto/update-org.dto";
 
 export type OrgRole = "owner" | "admin" | "member";
 
@@ -69,14 +69,19 @@ export class OrgService {
   }
 
   async findBySlug(slug: string) {
-    const [org] = await this.drizzle.db
-      .select()
-      .from(organizations)
-      .where(eq(organizations.slug, slug))
-      .limit(1);
+    return this.resolveOrgBySlug(slug);
+  }
 
-    if (!org) throw new NotFoundException("Organization not found");
-    return org;
+  async findBySlugForMember(userId: string, slug: string) {
+    const org = await this.resolveOrgBySlug(slug);
+    await this.assertMember(userId, org.id);
+
+    const role = await this.getMemberRole(userId, org.id);
+
+    return {
+      ...org,
+      role,
+    };
   }
 
   async update(userId: string, slug: string, dto: UpdateOrgDto) {
@@ -116,8 +121,9 @@ export class OrgService {
       .where(eq(organizations.id, org.id));
   }
 
-  async getMembers(orgSlug: string) {
-    const org = await this.findBySlug(orgSlug);
+  async getMembers(userId: string, orgSlug: string) {
+    const org = await this.resolveOrgBySlug(orgSlug);
+    await this.assertMember(userId, org.id);
 
     return this.drizzle.db
       .select({
@@ -263,8 +269,9 @@ export class OrgService {
     return { message: "Invitation sent", token };
   }
 
-  async getInvitations(orgSlug: string) {
-    const org = await this.findBySlug(orgSlug);
+  async getInvitations(userId: string, orgSlug: string) {
+    const org = await this.resolveOrgBySlug(orgSlug);
+    await this.assertRole(userId, org.id, ["owner", "admin"]);
 
     return this.drizzle.db
       .select()
@@ -366,6 +373,24 @@ export class OrgService {
           sql`${invitations.expiresAt} > NOW()`,
         ),
       );
+  }
+
+  private async resolveOrgBySlug(slug: string) {
+    const [org] = await this.drizzle.db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.slug, slug))
+      .limit(1);
+
+    if (!org) throw new NotFoundException("Organization not found");
+    return org;
+  }
+
+  private async assertMember(userId: string, orgId: string) {
+    const role = await this.getMemberRole(userId, orgId);
+    if (!role) {
+      throw new ForbiddenException("Not a member of this organization");
+    }
   }
 
   private async assertRole(

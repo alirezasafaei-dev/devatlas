@@ -10,8 +10,7 @@ import { getGuides } from "../../../features/guides/api/get-guides";
 import { GuidesList } from "../../../features/guides/components/guides-list";
 import { getTools } from "../../../features/tools/api/get-tools";
 import { ToolsList } from "../../../features/tools/components/tools-list";
-
-export const dynamic = "force-dynamic";
+import { buildPageMetadata } from "../../../lib/metadata";
 
 type CategoryPageProps = {
   params: Promise<{ slug: string }>;
@@ -24,18 +23,14 @@ export async function generateMetadata({
   const { slug } = await params;
   try {
     const category = await getCategoryBySlug(slug);
-    return {
+    const description =
+      category.description ||
+      `Browse guides and tools in the ${category.name} category.`;
+    return buildPageMetadata({
       title: category.name,
-      description:
-        category.description ||
-        `Browse guides and tools in the ${category.name} category.`,
-      openGraph: {
-        title: category.name,
-        description:
-          category.description ||
-          `Browse guides and tools in the ${category.name} category.`,
-      },
-    };
+      description,
+      path: `/categories/${slug}`,
+    });
   } catch {
     return { title: "Category Not Found" };
   }

@@ -15,10 +15,11 @@ import { AuthGuard } from "@nestjs/passport";
 import type { Request, Response } from "express";
 
 import { AuthService } from "./auth.service";
-import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
 import { RefreshDto } from "./dto/refresh.dto";
+import { RegisterDto } from "./dto/register.dto";
 import { UpdateProfileDto } from "./dto/update-profile.dto";
+import { VerifyEmailDto } from "./dto/verify-email.dto";
 import { OAuthClient } from "./oauth.controller";
 
 @Controller("auth")
@@ -49,6 +50,21 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async refresh(@Body() dto: RefreshDto) {
     return this.authService.refresh(dto.refreshToken);
+  }
+
+  @Post("verify-email")
+  @HttpCode(HttpStatus.OK)
+  async verifyEmail(@Body() dto: VerifyEmailDto) {
+    const user = await this.authService.verifyEmail(dto.token);
+    return { user };
+  }
+
+  @Post("resend-verification")
+  @UseGuards(AuthGuard("jwt"))
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resendVerification(@Req() req: Request) {
+    const userId = (req.user as { sub: string }).sub;
+    await this.authService.resendVerificationEmail(userId);
   }
 
   @Get("me")

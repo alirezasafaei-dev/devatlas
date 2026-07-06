@@ -11,11 +11,15 @@ import {
 } from "@devatlas/api-client";
 
 import { webEnv } from "./env";
+import { CONTENT_REVALIDATE_SECONDS } from "./revalidate";
 
 export const webHttpClient = new HttpClient({
   baseUrl: webEnv.apiBaseUrl,
   defaultHeaders: {
     "Content-Type": "application/json",
+  },
+  defaultNext: {
+    revalidate: CONTENT_REVALIDATE_SECONDS,
   },
 });
 

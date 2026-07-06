@@ -4,13 +4,13 @@ import { AppPageShell } from "../../components/layout/app-page-shell";
 import { ContentPageSection } from "../../components/layout/content-page-section";
 import { searchContent } from "../../features/search/api/search-content";
 import { SearchResults } from "../../features/search/components/search-results";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Search",
   description: "Search guides and tools across DevAtlas.",
-};
+  path: "/search",
+});
 
 const MAX_QUERY_LENGTH = 200;
 

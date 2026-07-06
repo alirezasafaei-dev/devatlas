@@ -8,17 +8,16 @@ import {
   Param,
   Post,
   Put,
-  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import type { Request } from "express";
 
-import { OrgService } from "./org.service";
 import { CreateOrgDto } from "./dto/create-org.dto";
-import { UpdateOrgDto } from "./dto/update-org.dto";
 import { InviteMemberDto } from "./dto/invite.dto";
+import { UpdateOrgDto } from "./dto/update-org.dto";
+import { OrgService } from "./org.service";
 
 @Controller("orgs")
 @UseGuards(AuthGuard("jwt"))
@@ -38,8 +37,9 @@ export class OrgController {
   }
 
   @Get(":slug")
-  async findBySlug(@Param("slug") slug: string) {
-    return this.orgService.findBySlug(slug);
+  async findBySlug(@Req() req: Request, @Param("slug") slug: string) {
+    const userId = (req.user as { sub: string }).sub;
+    return this.orgService.findBySlugForMember(userId, slug);
   }
 
   @Put(":slug")
@@ -60,8 +60,9 @@ export class OrgController {
   }
 
   @Get(":slug/members")
-  async getMembers(@Param("slug") slug: string) {
-    return this.orgService.getMembers(slug);
+  async getMembers(@Req() req: Request, @Param("slug") slug: string) {
+    const userId = (req.user as { sub: string }).sub;
+    return this.orgService.getMembers(userId, slug);
   }
 
   @Put(":slug/members/:memberId/role")
@@ -97,8 +98,9 @@ export class OrgController {
   }
 
   @Get(":slug/invites")
-  async getInvitations(@Param("slug") slug: string) {
-    return this.orgService.getInvitations(slug);
+  async getInvitations(@Req() req: Request, @Param("slug") slug: string) {
+    const userId = (req.user as { sub: string }).sub;
+    return this.orgService.getInvitations(userId, slug);
   }
 
   @Post("invites/:token/accept")

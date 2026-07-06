@@ -1,9 +1,13 @@
 import type { GuideDetail } from "@devatlas/types";
 import { ContentStatus, Difficulty } from "@devatlas/types";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GuideDetailContent } from "./guide-detail-content";
+
+vi.mock("../../ai/components/ai-summary-loader", () => ({
+  AiSummaryLoader: () => <div>AI Summary Loader</div>,
+}));
 
 const mockGuide: GuideDetail = {
   id: "1",
@@ -64,29 +68,9 @@ describe("GuideDetailContent", () => {
     expect(screen.getByText("Guide content here")).toBeInTheDocument();
   });
 
-  it("renders AI summary when provided", () => {
-    render(
-      <GuideDetailContent
-        guide={mockGuide}
-        summary={{
-          id: "1",
-          contentType: "guide",
-          contentId: "1",
-          slug: "getting-started-nextjs",
-          title: "Getting Started with Next.js",
-          summary: "AI generated summary",
-          model: "deterministic-local-v1",
-          createdAt: "2026-01-01",
-        }}
-      />,
-    );
-    expect(screen.getByText("AI Summary")).toBeInTheDocument();
-    expect(screen.getByText(/AI generated summary/)).toBeInTheDocument();
-  });
-
-  it("does not render AI summary when not provided", () => {
+  it("renders lazy AI summary loader", () => {
     render(<GuideDetailContent guide={mockGuide} />);
-    expect(screen.queryByText("AI Summary")).not.toBeInTheDocument();
+    expect(screen.getByText("AI Summary Loader")).toBeInTheDocument();
   });
 
   it("renders related content section", () => {

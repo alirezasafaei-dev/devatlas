@@ -14,9 +14,9 @@ import {
 import { ApiKeyGuard } from "../../common/security/api-key.guard";
 
 import { CategoriesService } from "./categories.service";
-import { CategoryQueryDto } from "./dto/category-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { CreateCategoryDto } from "./dto/create-category.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { UpdateCategoryDto } from "./dto/update-category.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { CategoryQueryDto } from "./dto/category-query.dto";
+import { CreateCategoryDto } from "./dto/create-category.dto";
+import { UpdateCategoryDto } from "./dto/update-category.dto";
 
 @Controller("categories")
 export class CategoriesController {

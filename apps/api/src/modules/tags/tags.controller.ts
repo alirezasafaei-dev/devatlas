@@ -13,9 +13,9 @@ import {
 
 import { ApiKeyGuard } from "../../common/security/api-key.guard";
 
-import { CreateTagDto } from "./dto/create-tag.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { TagQueryDto } from "./dto/tag-query.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
-import { UpdateTagDto } from "./dto/update-tag.dto"; // eslint-disable-line @typescript-eslint/consistent-type-imports -- NestJS ValidationPipe requires runtime class
+import { CreateTagDto } from "./dto/create-tag.dto";
+import { TagQueryDto } from "./dto/tag-query.dto";
+import { UpdateTagDto } from "./dto/update-tag.dto";
 import { TagsService } from "./tags.service";
 
 @Controller("tags")

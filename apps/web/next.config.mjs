@@ -37,6 +37,16 @@ const nextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      {
+        source:
+          "/((?!api|login|register|auth|orgs|admin|dashboard|demo/dashboard).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {

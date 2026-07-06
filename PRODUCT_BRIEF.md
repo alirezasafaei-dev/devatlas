@@ -42,8 +42,8 @@ Connect or describe a project, understand its current technical/product state, a
 | API layer | Production | NestJS modules for content/search/engine/health + metrics, rate limits, security. |
 | Database + ingest | Operational | Drizzle/Postgres + official ingest:search:smoke pipelines. |
 | Engine / Intelligence | Demo + core | AST scoring (complexity/coupling/cohesion/maintainability), impact, graphs, demo dashboard. |
-| Auth | Needs P0 work | Signup/login/session/protected dashboard still pending (per implementation status). |
-| Dashboard (SaaS) | Partial (public demo) | Public /demo + /demo/dashboard + impact/repo-intel pages exist. Full user project dashboard pending. |
+| Auth | Partial | Signup/login/OAuth work. Email verification flow added (Resend or log link). Protected SaaS dashboard still pending. |
+| Dashboard (SaaS) | Partial (public demo) | `/dashboard` redirects to public `/demo/dashboard`. Full user project dashboard pending. |
 | Onboarding | Needs P0 work | Mock flows in demo; real connect/onboard later. |
 | Billing | Later | After core SaaS loop. |
 | Observability & Agents | Advanced | Health/metrics, structured logs, full agent automation suite, gapcode, devflow. |
@@ -56,6 +56,6 @@ Current public value: anyone can browse guides/tools, use search, and explore li
 
 ## Next 3 Tasks (SaaS evolution)
 
-1. Implement authentication and protected routes.
-2. Build dashboard MVP with project list, activity log, and saved analyses.
+1. Enable engine on production VPS (`ENGINE_ROOT_DIR`) and validate repo-intelligence surfaces.
+2. Build protected dashboard MVP with project list, activity log, and saved analyses.
 3. Build onboarding flow for first project setup (mock or GitHub connect).

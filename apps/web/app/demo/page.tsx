@@ -3,17 +3,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppPageShell } from "../../components/layout/app-page-shell";
+import { buildPageMetadata } from "../../lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Demo",
   description:
     "Interactive live demo of DevAtlas: repo intelligence dashboard, impact analysis, smart search, and architecture visualizations. No sign-up required.",
+  path: "/demo",
   openGraph: {
     title: "DevAtlas Demo",
     description:
       "Explore live repo intelligence, impact maps, and AI features.",
   },
-};
+});
 
 const demoFeatures = [
   {
