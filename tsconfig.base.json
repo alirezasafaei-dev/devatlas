@@ -20,31 +20,8 @@
     "isolatedModules": true,
     "skipLibCheck": true,
 
-    "verbatimModuleSyntax": true,
+    "ignoreDeprecations": "6.0",
 
-    "baseUrl": ".",
-
-    "paths": {
-      "@devatlas/types": ["packages/types/src"],
-      "@devatlas/types/*": ["packages/types/src/*"],
-
-      "@devatlas/ui": ["packages/ui/src"],
-      "@devatlas/ui/*": ["packages/ui/src/*"],
-
-      "@devatlas/config": ["packages/config/src"],
-      "@devatlas/config/*": ["packages/config/src/*"],
-
-      "@devatlas/utils": ["packages/utils/src"],
-      "@devatlas/utils/*": ["packages/utils/src/*"],
-
-      "@devatlas/content": ["packages/content/src"],
-      "@devatlas/content/*": ["packages/content/src/*"],
-
-      "@devatlas/engine": ["packages/engine/src"],
-      "@devatlas/engine/*": ["packages/engine/src/*"],
-
-      "@devatlas/api-client": ["packages/api-client/src"],
-      "@devatlas/api-client/*": ["packages/api-client/src/*"]
-    }
+    "verbatimModuleSyntax": true
   }
 }
