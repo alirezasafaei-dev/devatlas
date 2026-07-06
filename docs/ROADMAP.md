@@ -1,9 +1,9 @@
 # DevAtlas Production Roadmap
 
-آخرین بازبینی: 1405/04/14 (2026-07-05)
+آخرین بازبینی: 1405/04/15 (2026-07-06)
 وضعیت مبنا: بر اساس ساختار واقعی ریپو، اسکریپت های `package.json`، مسیرهای فعال `apps/api` و `apps/web`، و آرتیفکت های موجود در `infra/docker`
 
-**Recent:** YC launch vertical slice completed (landing updates, /launch, /pricing, /impact, /repo-intelligence, /demo pages + navigation + sitemap + metadata). All verifies green. Production already live.
+**Recent:** YC launch vertical slice completed + Engine/Dashboard modules for repo intelligence + Production live on devatlas.ir. All verifies green.
 
 این فایل تنها منبع تصمیم گیری برای اجرای پروژه تا رسیدن به استقرار production است. هدف این roadmap اضافه کردن «مستندات بیشتر» نیست؛ هدف، تبدیل وضعیت فعلی ریپو به یک محصول قابل استقرار، قابل پشتیبانی و قابل توسعه است.
 
@@ -12,14 +12,16 @@
 ## 1) خط مبنا
 
 ### آنچه الان واقعا داریم
+
 - monorepo با `pnpm` و `turbo`
 - API مبتنی بر NestJS با ماژول های `guides`, `tools`, `categories`, `tags`, `search`, `content-relations`, `ai`, `health`, `database`
 - Web مبتنی بر Next.js با routeهای `/`, `/guides`, `/guides/[slug]`, `/tools`, `/tools/[slug]`, `/categories`
-- shared packages شامل `@devatlas/api-client`, `@devatlas/content`, `@devatlas/types`, `@devatlas/ui`, `@devatlas/utils`, `@devatlas/config`
+- shared packages شامل `@devatlas/api-client`, `@devatlas/content`, `@devatlas/types`, `@devatlas/ui`, `@devatlas/utils`, `@devatlas/config`, `@devatlas/engine`
 - Docker artifacts در `infra/docker/` برای API و Web
 - اسکریپت های تایید محلی: `pnpm verify:api`, `pnpm verify:web`, `pnpm doctor`, `pnpm health`
 
 ### شکاف های واقعی تا production
+
 - مسیر ingestion واقعی برای `@devatlas/content` هنوز به چرخه عملیاتی API/Search وصل نشده
 - تجربه Search در Web هنوز route عملیاتی و کامل ندارد
 - قرارداد env و runbook دیتابیس برای migration / rollback هنوز production-grade نیست
@@ -30,6 +32,7 @@
 - ingest محتوا باید از MDX به DB/Search/Relations با یک command عملیاتی قابل تکرار انجام شود، نه با import دستی داده
 
 ### چیزهایی که فعلا هدف نیست
+
 - فیچرهای جدید محتوایی خارج از `guides/tools/search`
 - توسعه AI فراتر از seam فعلی
 - refactorهای سلیقه ای یا جابه جایی معماری بدون اثر مستقیم روی production-readiness
@@ -63,6 +66,7 @@
 هدف: baseline پروژه را طوری تثبیت کنیم که توسعه روزمره و release بعدی روی زمین سفت انجام شود.
 
 ### 1.1 دیتابیس و lifecycle عملیاتی Drizzle
+
 - تکمیل اسکریپت های رسمی DB در `apps/api/package.json`
 - تثبیت workflowهای `generate`, `migrate`, `check`, `seed` و rollback
 - حذف یا تعیین تکلیف artifactهای باقیمانده غیرلازم مثل مسیرهای legacy دیتابیس
@@ -78,6 +82,7 @@
   - `pnpm --filter @devatlas/api test`
 
 ### 1.2 قرارداد env و bootstrap واقعی
+
 - تکمیل `.env.example` برای API و Web
 - تعریف contract حداقلی env: `DATABASE_URL`, `NEXT_PUBLIC_API_BASE_URL`, app URLs, logging/telemetry vars
 - fail-fast برای env ناقص در startup
@@ -94,6 +99,7 @@
   - startup محلی API و Web با env template تکمیل شده
 
 ### 1.3 تثبیت CI روی وضعیت واقعی repo
+
 - بازبینی workflowها برای استفاده از اسکریپت های واقعی package-scoped و root
 - اضافه کردن مسیر verify سریع برای PR و مسیر verify کامل برای release
 - جلوگیری از drift بین CI و اسکریپت های local
@@ -101,7 +107,7 @@
   - GitHub Actions روی مسیر سریع `pnpm doctor`, `pnpm verify:api`, `pnpm verify:web` هم راستا شد
   - pushها علاوه بر مسیر سریع، release gate کامل `pnpm lint && pnpm typecheck && pnpm test && pnpm build` را اجرا می کنند
   - envهای لازم برای API/Web در CI versioned و صریح شدند تا bootstrap با local scripts drift نکند
-  - workflow موازی GitLab هم به همین contract ها و نسخه `pnpm@10.33.2` sync شد
+  - workflow موازی GitLab حذف شد (`.gitlab-ci.yml` دیگر وجود ندارد)؛ CI فقط از GitHub Actions استفاده می کند
 - معیار پذیرش:
   - CI دقیقا همان چیزهایی را اجرا کند که تیم محلی اجرا می کند
   - build شکسته یا test شکسته قبل از merge متوقف شود
@@ -118,6 +124,7 @@
 هدف: سه مسیر اصلی محصول را عملیاتی کنیم: content ingestion، search، و surface وب برای استفاده واقعی.
 
 ### 2.1 اتصال `@devatlas/content` به چرخه داده واقعی
+
 - تعریف یک entrypoint واقعی برای ingestion: CLI job یا admin-only workflow
 - ذخیره خروجی ingest در جداول search/content relations/API
 - پشتیبانی از reindex incremental و full rebuild
@@ -139,6 +146,7 @@
   - `pnpm --filter @devatlas/api test`
 
 ### 2.2 تکمیل Search end-to-end
+
 - اضافه کردن route عملیاتی Search در Web
 - استفاده از seam واحد `apps/web/lib/api-client.ts`
 - پیاده سازی loading, empty, error, query-state و URL persistence
@@ -150,6 +158,7 @@
   - `pnpm build:web`
 
 وضعیت فعلی:
+
 - `route /search` فعال است و با `apps/web/lib/api-client.ts` یکپارچه شده
 - query-state و persistence از URL انجام می‌شود
 - حالت های loading (`loading.tsx`) و error (`error.tsx`) برای تجربه کاربر اضافه شده‌اند
@@ -163,6 +172,7 @@
 - NaN guards به getNumberSearchParam اضافه شد
 
 ### 2.3 تثبیت contracts بین API و Web
+
 - بازبینی routeها و DTOهای consumer-facing برای `guides`, `tools`, `categories`, `search`
 - حذف fetchهای پراکنده باقیمانده و enforce کردن API client واحد
 - افزودن validation نزدیک مرز client/server
@@ -175,13 +185,33 @@
 
 خروجی این فاز: محصولی که محتوای واقعی ingest می کند، search دارد، و مسیرهای اصلی Web/API آن operational هستند
 
+### 2.4 Engine و Dashboard (Repo Intelligence)
+
+- ماژول Engine برای AST parsing, cyclomatic complexity, impact scoring و dependency graph
+- ماژول Dashboard برای نمایش metrics و activity
+- Shared types در `@devatlas/types` (Dashboard, Engine)
+- API endpointهای `/engine/*` و `/dashboard/*`
+- Web components برای dashboard UI
+- وضعیت فعلی: ✅ Done
+  - `EngineModule` با ScoreEngine و ImpactEngine و dep graph در API فعال
+  - `DashboardModule` با metrics aggregation و health integration
+  - `@devatlas/engine` package با persistence و semantic search
+  - Dashboard pages در Web برای activity, score gauge, tech radar, stats cards
+- معیار پذیرش:
+  - کد منبع پروژه قابل آنالیز با engine باشد و نتیجه در dashboard نمایش یابد
+  - dashboard metrics از health API قابل مصرف باشد
+- verify:
+  - `pnpm --filter @devatlas/api test`
+  - `pnpm --filter @devatlas/web test`
+
 ---
 
 ## Phase 3 — Security and Reliability Baseline
 
 هدف: قبل از هر استقرار واقعی، سطح حداقلی امنیت و پایداری را enforce کنیم.
 
-### 3.1 hardening ورودی ها و abuse protection
+### 3.1 hardening ورودی ها و abuse protection ✅ Done
+
 - rate limit برای endpointهای `search` و `ai`
 - sanitize/validate برای query inputs و payloadها
 - بازبینی CORS و response headers
@@ -196,7 +226,8 @@
   - تست validation/error-path برای API
   - `pnpm verify:api`
 
-### 3.2 observability قابل استفاده
+### 3.2 observability قابل استفاده ✅ Done
+
 - استانداردسازی log fields و correlation ids
 - افزودن metric برای latency, DB, search, error rate
 - تعریف seam برای exporter/monitoring backend
@@ -212,16 +243,21 @@
   - `pnpm health`
   - smoke test endpointهای health/search
 
-### 3.3 runbook عملیاتی
+### 3.3 runbook عملیاتی ✅ Done
+
 - مستندسازی release order, migration order, rollback, smoke checks
 - مشخص کردن owner و گام های incident response اولیه
+- وضعیت فعلی:
+  - `docs/deployment/operations-runbook.md` release/migration/rollback/incident را پوشش می‌دهد
+  - `docs/deployment/database-runbook.md` Drizzle lifecycle و rollback policy را مستند کرده
+  - `docs/deployment/env-matrix.md` env contract versioned و fail-fast rules را ثبت کرده
 - معیار پذیرش:
   - release بدون تکیه بر حافظه فردی قابل اجرا باشد
   - rollback در کمتر از چند گام روشن باشد
 - verify:
   - dry-run روی staging checklist
 
-خروجی این فاز: سیستم از حالت «قابل اجرا روی لپتاپ» به «قابل استقرار و قابل پشتیبانی» می رسد
+خروجی این فاز: سیستم از حالت «قابل اجرا روی لپتاپ» به «قابل استقرار و قابل پشتیبانی» می رسد ✅ Done
 
 ---
 
@@ -229,10 +265,14 @@
 
 هدف: staging را به محیط واقعی تمرین release تبدیل کنیم، نه صرفا یک deploy نمایشی.
 
-### 4.1 تکمیل Docker و startup production-like
+### 4.1 تکمیل Docker و startup production-like ✅ Done
+
 - تثبیت Dockerfileهای API/Web و `docker-compose`
 - healthcheck و startup command واقعی
 - تضمین سازگاری build artifactها با env contract
+- وضعیت فعلی:
+  - Dockerfileهای multi-stage با non-root user و healthcheck فعال هستند
+  - `docker-compose.yml` سرویس‌های api/web/postgres را با healthcheck و logging rotation بالا می‌آورد
 - معیار پذیرش:
   - `docker compose up --build` محیط کامل سرویس ها را بالا بیاورد
   - health endpoints بعد از boot پایدار باشند
@@ -240,25 +280,35 @@
   - `docker compose -f infra/docker/docker-compose.yml config`
   - smoke test compose بالا آمده
 
-### 4.2 pipeline استقرار staging
+### 4.2 pipeline استقرار staging ✅ Done
+
 - ساخت workflow build/publish/deploy برای branch یا tag مشخص
 - ثبت artifact قابل ردیابی با commit SHA
 - اجرای smoke test بعد از deploy
+- وضعیت فعلی:
+  - GitHub Actions workflow `deploy-staging.yml` روی push به `develop` فعال است
+  - helper `staging-release.mjs` با `--ref` و SHA traceability deploy می‌کند
+  - smoke خودکار بعد از deploy روی health و search اجرا می‌شود
 - معیار پذیرش:
   - یک push مشخص به staging قابل انتشار و قابل rollback باشد
   - artifact و version هر deploy قابل رهگیری باشد
 - verify:
   - اجرای staging deploy dry-run یا release candidate deploy
 
-### 4.3 داده و عملیات staging
+### 4.3 داده و عملیات staging ✅ Done
+
 - دیتابیس staging با migration workflow واقعی
 - seed حداقلی برای smoke و regression
 - backup/restore rehearsal در حد baseline
+- وضعیت فعلی:
+  - `pnpm staging:data` سناریوی کامل backup/seed/smoke/restore را dry-run یا واقعی اجرا می‌کند
+  - `pnpm staging:readiness` deploy + data rehearsal را یکپارچه می‌کند
+  - manifest machine-readable در `tmp/staging-readiness/` تولید می‌شود
 - معیار پذیرش:
   - staging از نظر lifecycle دیتابیس شبیه production باشد
   - release روی staging همان مسیر production را تمرین کند
 
-خروجی این فاز: staging محیطی می شود که واقعاً readiness تولید را اثبات می کند
+خروجی این فاز: staging محیطی می شود که واقعاً readiness تولید را اثبات می کند ✅ Done
 
 ---
 
@@ -267,6 +317,7 @@
 هدف: اولین استقرار production را با حداقل ریسک و حداکثر قابلیت بازگشت انجام دهیم.
 
 ### 5.1 pre-production gate
+
 - اجرای full verify روی candidate نهایی
 - load baseline برای list/detail/search
 - dependency audit و secret scan
@@ -275,12 +326,14 @@
   - bottleneckهای واضح قبل از cutover شناسایی شده باشند
 
 ### 5.2 launch checklist
+
 - تایید health, logging, alerting, backup, rollback, DNS/SSL, env parity
 - تایید owner برای release window و incident handling
 - معیار پذیرش:
   - هیچ dependency عملیاتی بحرانی بدون owner یا runbook نمانده باشد
 
 ### 5.3 controlled production release ✅ DONE
+
 - deploy مرحله ای — VPS `193.93.169.32` با PM2 و Nginx
 - smoke test فوری بعد از release — `pnpm search:smoke` و health endpoints
 - مانیتور کردن error rate, latency, readiness, DB saturation
@@ -296,33 +349,34 @@
 
 این ها کارهایی هستند که باید قبل از هر feature جدید انجام شوند:
 
-| Priority | Item | چرا الان مهم است |
-|---|---|---|
-| P0 | Drizzle lifecycle + env contract | بدون این مورد، deploy و migration قابل اتکا نیست |
-| P0 | Content ingestion real pipeline | بدون داده واقعی، search و AI نمایشی می مانند |
-| P0 | API integration/error-path tests برای search + search-results | quality gate برای مسیر اصلی تا phase 2 کامل نشده است |
-| P1 | Security baseline | قبل از public exposure باید abuse و input risk کنترل شود |
-| P1 | Observability exporter + alerts | production بدون detection عملا قابل پشتیبانی نیست |
-| P1 | Staging deploy pipeline | بدون staging واقعی، production rollout پرریسک است |
-| P2 | Load/security validation | برای cutover نهایی لازم است، نه برای شروع توسعه |
+| Priority | Item                                                          | چرا الان مهم است                                         |
+| -------- | ------------------------------------------------------------- | -------------------------------------------------------- |
+| P0       | Drizzle lifecycle + env contract                              | بدون این مورد، deploy و migration قابل اتکا نیست         |
+| P0       | Content ingestion real pipeline                               | بدون داده واقعی، search و AI نمایشی می مانند             |
+| P0       | API integration/error-path tests برای search + search-results | quality gate برای مسیر اصلی تا phase 2 کامل نشده است     |
+| P1       | Security baseline                                             | قبل از public exposure باید abuse و input risk کنترل شود |
+| P1       | Observability exporter + alerts                               | production بدون detection عملا قابل پشتیبانی نیست        |
+| P1       | Staging deploy pipeline                                       | بدون staging واقعی، production rollout پرریسک است        |
+| P2       | Load/security validation                                      | برای cutover نهایی لازم است، نه برای شروع توسعه          |
 
 ### 4.1) صف اجرای پیشنهادی
 
 ترتیب زیر، ترتیب اجرایی canonical برای ادامه کار است. اگر تیم کوچک است، فقط آیتم های `Now` را همزمان باز کنید. آیتم جدید نباید خارج از این صف شروع شود مگر اینکه blocker عملیاتی را باز کند.
 
-| Queue | Priority | Task | Owner | Depends On | Acceptance Snapshot | Verify |
-|---|---|---|---|---|---|---|
-| Done | P0 | DB-01: تکمیل lifecycle رسمی Drizzle برای `generate/check/migrate/seed/rollback` | API | - | local و staging از flow رسمی repo استفاده می کنند؛ rollback به صورت migration compensating و runbook روشن شده است | `pnpm --filter @devatlas/api typecheck && pnpm --filter @devatlas/api test` |
-| Done | P0 | ENV-01: تکمیل env contract و fail-fast برای API/Web | Platform | DB-01 | `.env.example` کامل است؛ startup روی env ناقص fail می کند؛ matrix محیط ها versioned شده است | `pnpm doctor` |
-| Done | P0 | INGEST-01: اتصال ingestion واقعی `@devatlas/content` به DB/relations/search | API | DB-01, ENV-01 | ingest بدون دستکاری دستی DB انجام می شود؛ summary ماشین خوان دارد؛ smoke canonical از طریق `pnpm ingest:smoke` قابل اجرا است؛ داده بعد از ingest در API/search دیده می شود | `pnpm --filter @devatlas/api test` |
-| Done | P0 | SEARCH-TEST-01: integration/error-path tests برای search و search-results | API | INGEST-01 | happy path و error path جستجو quality gate دارند؛ whitespace-only query قبل از search reject می شود؛ query logging و DTO boundaries پوشش داده شده اند | `pnpm verify:api` |
-| Done | P1 | CI-01: هم راستاسازی CI با `verify:api` و `verify:web` | Platform | SEARCH-TEST-01 | PR path با `doctor/verify:api/verify:web` و push path با release gate کامل دقیقا از scriptهای repo استفاده می کنند | `pnpm verify:api && pnpm verify:web` |
-| Done | P1 | OBS-01: exporter/alerts برای latency, error rate, readiness, DB saturation | Platform | ENV-01 | failure detection بدون SSH ممکن باشد و alert حداقلی فعال شود | `pnpm health` |
-| Done | P1 | RUNBOOK-01: runbook عملیاتی release/migration/rollback/incident | Platform | DB-01, ENV-01, OBS-01 | release و rollback بدون دانش شفاهی قابل اجرا باشند | dry-run روی staging checklist |
-| Done | P1 | STAGING-PIPE-01: pipeline قابل ردیابی staging با artifact و commit SHA | Platform | CI-01, RUNBOOK-01 | deploy staging قابل رهگیری، smoke و rollback باشد | `pnpm deploy:staging -- --skip-deploy --insecure` |
-| Done | P1 | STAGING-DATA-01: seed, backup/restore rehearsal و DB lifecycle شبیه prod | Platform | STAGING-PIPE-01 | staging از نظر data lifecycle شبیه production شود | staging dry-run |
-| Done | P2 | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist | Platform | همه آیتم های قبلی | release candidate برای production gate آماده باشد | `pnpm lint && pnpm typecheck && pnpm test && pnpm build` |
-| Done | P2 | LAUNCH-01: YC launch vertical slice (new pages: launch/pricing/impact/repo-intel/demo, nav, sitemap, metadata) | Web | CUTOVER-01 | new surfaces production-ready, SEO covered, verifies pass | `pnpm verify:web && pnpm build:web` |
+| Queue | Priority | Task                                                                                                           | Owner    | Depends On            | Acceptance Snapshot                                                                                                                                                        | Verify                                                                      |
+| ----- | -------- | -------------------------------------------------------------------------------------------------------------- | -------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Done  | P0       | DB-01: تکمیل lifecycle رسمی Drizzle برای `generate/check/migrate/seed/rollback`                                | API      | -                     | local و staging از flow رسمی repo استفاده می کنند؛ rollback به صورت migration compensating و runbook روشن شده است                                                          | `pnpm --filter @devatlas/api typecheck && pnpm --filter @devatlas/api test` |
+| Done  | P0       | ENV-01: تکمیل env contract و fail-fast برای API/Web                                                            | Platform | DB-01                 | `.env.example` کامل است؛ startup روی env ناقص fail می کند؛ matrix محیط ها versioned شده است                                                                                | `pnpm doctor`                                                               |
+| Done  | P0       | INGEST-01: اتصال ingestion واقعی `@devatlas/content` به DB/relations/search                                    | API      | DB-01, ENV-01         | ingest بدون دستکاری دستی DB انجام می شود؛ summary ماشین خوان دارد؛ smoke canonical از طریق `pnpm ingest:smoke` قابل اجرا است؛ داده بعد از ingest در API/search دیده می شود | `pnpm --filter @devatlas/api test`                                          |
+| Done  | P0       | SEARCH-TEST-01: integration/error-path tests برای search و search-results                                      | API      | INGEST-01             | happy path و error path جستجو quality gate دارند؛ whitespace-only query قبل از search reject می شود؛ query logging و DTO boundaries پوشش داده شده اند                      | `pnpm verify:api`                                                           |
+| Done  | P1       | CI-01: هم راستاسازی CI با `verify:api` و `verify:web`                                                          | Platform | SEARCH-TEST-01        | PR path با `doctor/verify:api/verify:web` و push path با release gate کامل دقیقا از scriptهای repo استفاده می کنند                                                         | `pnpm verify:api && pnpm verify:web`                                        |
+| Done  | P1       | OBS-01: exporter/alerts برای latency, error rate, readiness, DB saturation                                     | Platform | ENV-01                | failure detection بدون SSH ممکن باشد و alert حداقلی فعال شود                                                                                                               | `pnpm health`                                                               |
+| Done  | P1       | RUNBOOK-01: runbook عملیاتی release/migration/rollback/incident                                                | Platform | DB-01, ENV-01, OBS-01 | release و rollback بدون دانش شفاهی قابل اجرا باشند                                                                                                                         | dry-run روی staging checklist                                               |
+| Done  | P1       | STAGING-PIPE-01: pipeline قابل ردیابی staging با artifact و commit SHA                                         | Platform | CI-01, RUNBOOK-01     | deploy staging قابل رهگیری، smoke و rollback باشد                                                                                                                          | `pnpm deploy:staging -- --skip-deploy --insecure`                           |
+| Done  | P1       | STAGING-DATA-01: seed, backup/restore rehearsal و DB lifecycle شبیه prod                                       | Platform | STAGING-PIPE-01       | staging از نظر data lifecycle شبیه production شود                                                                                                                          | staging dry-run                                                             |
+| Done  | P2       | CUTOVER-01: load baseline, dependency audit, secret scan, launch checklist                                     | Platform | همه آیتم های قبلی     | release candidate برای production gate آماده باشد                                                                                                                          | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`                    |
+| Done  | P2       | LAUNCH-01: YC launch vertical slice (new pages: launch/pricing/impact/repo-intel/demo, nav, sitemap, metadata) | Web      | CUTOVER-01            | new surfaces production-ready, SEO covered, verifies pass                                                                                                                  | `pnpm verify:web && pnpm build:web`                                         |
+| Done  | P2       | ENGINE-01: Engine module برای AST complexity و impact scoring و Dashboard                                      | API/Web  | CUTOVER-01            | engine با persistence و semantic search فعال است؛ dashboard metrics از health API قابل مصرف است                                                                            | `pnpm --filter @devatlas/api test && pnpm --filter @devatlas/web test`      |
 
 ### 4.2) قانون انتخاب کار بعدی
 
@@ -337,6 +391,7 @@
 ## 5) Definition of Done برای هر فاز
 
 یک فاز فقط وقتی done است که همه موارد زیر برقرار باشند:
+
 - کد merge شده باشد
 - verifyهای همان surface اجرا و سبز باشند
 - runbook یا contract مرتبط به روز شده باشد
@@ -348,16 +403,19 @@
 ## 6) دستورات استاندارد verify
 
 ### API
+
 ```bash
 pnpm verify:api
 ```
 
 ### Web
+
 ```bash
 pnpm verify:web
 ```
 
 ### Repository-wide release gate
+
 ```bash
 pnpm lint
 pnpm typecheck
@@ -366,6 +424,7 @@ pnpm build
 ```
 
 ### Health checks
+
 ```bash
 pnpm doctor
 pnpm health
