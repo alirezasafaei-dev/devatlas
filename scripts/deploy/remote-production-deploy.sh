@@ -141,7 +141,7 @@ pm2 stop devatlas-production-api devatlas-production-web 2>/dev/null || true
 pm2 delete devatlas-production-api devatlas-production-web 2>/dev/null || true
 
 # Start API (port 3021)
-pm2 start "$RELEASE_PATH/apps/api/dist/apps/api/src/main.js" \
+pm2 start "$RELEASE_PATH/apps/api/dist/main.js" \
     --name devatlas-production-api \
     --cwd "$RELEASE_PATH/apps/api" \
     --node-args="--env-file=$SHARED_DIR/env/api.env" \

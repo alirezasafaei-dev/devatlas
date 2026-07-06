@@ -95,7 +95,7 @@ pm2 logs devatlas-production-web --err --lines 50
 
 | Name                      | Port | Script                                |
 | ------------------------- | ---- | ------------------------------------- |
-| `devatlas-production-api` | 3021 | `dist/apps/api/src/main.js`           |
+| `devatlas-production-api` | 3021 | `apps/api/dist/main.js`               |
 | `devatlas-production-web` | 3020 | `.next/standalone/apps/web/server.js` |
 
 ### Other Sites on VPS (DO NOT TOUCH)
@@ -172,7 +172,7 @@ PREV=$(ls -t /var/www/devatlas/releases/production/ | sed -n '2p')
 # Restart with previous release
 pm2 delete devatlas-production-api devatlas-production-web
 
-pm2 start /var/www/devatlas/releases/production/$PREV/apps/api/dist/apps/api/src/main.js \
+pm2 start /var/www/devatlas/releases/production/$PREV/apps/api/dist/main.js \
   --name devatlas-production-api \
   --cwd /var/www/devatlas/releases/production/$PREV/apps/api \
   --node-args="--env-file=/var/www/devatlas/shared/env/api.env"

@@ -257,7 +257,7 @@ remote "
     sleep 1
 
     # Start API (port 3021)
-    pm2 start $REMOTE_RELEASE/apps/api/dist/apps/api/src/main.js \
+    pm2 start $REMOTE_RELEASE/apps/api/dist/main.js \
         --name devatlas-production-api \
         --cwd $REMOTE_RELEASE/apps/api \
         --node-args=\"--env-file=$SHARED_DIR/env/api.env\" \
