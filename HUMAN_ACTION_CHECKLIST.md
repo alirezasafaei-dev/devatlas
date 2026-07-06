@@ -189,54 +189,65 @@ pm2 save
 
 ---
 
-## New in Phase 1 (Auth) — Merged PR #25
+## Phase 1 (Auth) — ✅ Deployed (2026-07-06)
 
-| Item                                               | Status     | Action                                                                                                                       |
-| -------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Users/sessions/social_accounts tables              | ✅ Merged  | N/A                                                                                                                          |
-| Auth API (register/login/refresh/me/oauth)         | ✅ Merged  | N/A                                                                                                                          |
-| Web auth pages (/login, /register, /auth/callback) | ✅ Merged  | N/A                                                                                                                          |
-| **Apply DB migration to production**               | ⛔ PENDING | `ssh asdev-vps` → `cd /var/www/devatlas/releases/production/current` → `pnpm --filter @devatlas/api db:migrate`              |
-| **Set JWT_SECRET in production env**               | ⛔ PENDING | Add `JWT_SECRET=<random-64-chars>` to `/var/www/devatlas/shared/env/api.env`                                                 |
-| **Set JWT_EXPIRES_IN in production env**           | ⛔ PENDING | Add `JWT_EXPIRES_IN=15m` and `JWT_REFRESH_EXPIRES_IN_DAYS=7` to api.env                                                      |
-| **Configure OAuth credentials (optional)**         | ⛔ PENDING | Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` to api.env if OAuth login desired |
+| Item                                               | Status      | Action                                                                 |
+| -------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| Users/sessions/social_accounts tables              | ✅ Deployed | Applied via deploy Step 6 (db:migrate)                                 |
+| Auth API (register/login/refresh/me/oauth)         | ✅ Deployed | Live on production API                                                 |
+| Web auth pages (/login, /register, /auth/callback) | ✅ Deployed | Live on production web                                                 |
+| **Apply DB migration to production**               | ✅ Done     | Applied during deploy (all 3 migrations in one run)                    |
+| **Set JWT_SECRET in production env**               | ✅ Done     | Added to `/var/www/devatlas/shared/env/api.env`                        |
+| **Set JWT_EXPIRES_IN in production env**           | ✅ Done     | `JWT_EXPIRES_IN=15m`, `JWT_REFRESH_EXPIRES_IN_DAYS=7` added to api.env |
+| **Configure OAuth credentials (optional)**         | ⛔ PENDING  | Add `GOOGLE_CLIENT_ID`, `GITHUB_CLIENT_ID` + secrets to api.env        |
 
-## New in Phase 2+3 (Org + Billing) — Merged PR #26
+## Phase 2+3 (Org + Billing) — ✅ Deployed (2026-07-06)
 
-| Item                                              | Status     | Action                                                                                                        |
-| ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| Organizations/members/invitations tables          | ✅ Merged  | N/A                                                                                                           |
-| Plans/subscriptions/invoices/usage_ledger tables  | ✅ Merged  | N/A                                                                                                           |
-| Org API (CRUD, members, invites)                  | ✅ Merged  | N/A                                                                                                           |
-| Billing API (checkout, callback, subscriptions)   | ✅ Merged  | N/A                                                                                                           |
-| Payment gateways (Zarinpal, IdPay, PayPing, Mock) | ✅ Merged  | N/A                                                                                                           |
-| Web org pages (create, settings, dashboard)       | ✅ Merged  | N/A                                                                                                           |
-| **Apply DB migration to production**              | ⛔ PENDING | `ssh asdev-vps` → same migrate command (includes all 3 migrations)                                            |
-| **Set payment provider credentials**              | ⛔ PENDING | Add to api.env: `PAYMENT_PROVIDER_DEFAULT`, `ZARINPAL_MERCHANT_ID`, and/or `PAYPING_API_KEY`, `IDPAY_API_KEY` |
-| **Set CLIENT_URL in production env**              | ⛔ PENDING | Add `CLIENT_URL=https://devatlas.ir` to api.env (used for OAuth callback redirects)                           |
-| **Run `pnpm --filter @devatlas/api db:seed`**     | ⛔ PENDING | Seeds plan definitions (Free/Starter/Pro/Enterprise) into the plans table                                     |
-| **Verify billing callback URL**                   | ⛔ PENDING | Ensure `APP_BASE_URL` in api.env points to `https://api.devatlas.ir` so payment callbacks resolve correctly   |
+| Item                                              | Status      | Action                                                                        |
+| ------------------------------------------------- | ----------- | ----------------------------------------------------------------------------- |
+| Organizations/members/invitations tables          | ✅ Deployed | Applied via deploy Step 6 (db:migrate)                                        |
+| Plans/subscriptions/invoices/usage_ledger tables  | ✅ Deployed | Applied via deploy Step 6 (db:migrate)                                        |
+| Org API (CRUD, members, invites)                  | ✅ Deployed | Live on production API                                                        |
+| Billing API (checkout, callback, subscriptions)   | ✅ Deployed | Live on production API                                                        |
+| Payment gateways (Zarinpal, IdPay, PayPing, Mock) | ✅ Deployed | Live on production API                                                        |
+| Web org pages (create, settings, dashboard)       | ✅ Deployed | Live on production web                                                        |
+| **Apply DB migration to production**              | ✅ Done     | Applied during deploy                                                         |
+| **Set CLIENT_URL in production env**              | ✅ Done     | `CLIENT_URL=https://devatlas.ir` added to api.env                             |
+| **Run `db:seed` (plan data)**                     | ✅ Done     | Seeded Free/Starter/Professional/Enterprise manually via psql INSERT          |
+| **Set payment provider credentials**              | ⛔ PENDING  | Add `PAYMENT_PROVIDER_DEFAULT`, `ZARINPAL_MERCHANT_ID`, etc. to api.env       |
+| **Verify billing callback URL**                   | ⛔ PENDING  | Ensure `APP_BASE_URL=https://api.devatlas.ir` in production.env (already set) |
+| **db:seed via pnpm fails (JWT/ingest issue)**     | ⚠️ KNOWN    | `db:seed` calls `content:ingest` which needs JWT_SECRET; FK constraint issue  |
 
 ## Repository Cleanup — Done
 
-| Item                                          | Status                  |
-| --------------------------------------------- | ----------------------- |
-| Remote branch `feature/saas-auth-phase1`      | ✅ Deleted              |
-| Remote branch `feature/saas-org-phase2`       | ✅ Deleted              |
-| All stale dependabot branches                 | ✅ Already deleted      |
-| All stale PRs                                 | ✅ All merged or closed |
-| `.gitignore` updated for build artifacts      | ✅ Committed            |
-| Only `main` branch remains locally + remotely | ✅ Done                 |
+| Item                                          | Status               |
+| --------------------------------------------- | -------------------- |
+| Remote branch `feature/saas-auth-phase1`      | ✅ Deleted           |
+| Remote branch `feature/saas-org-phase2`       | ✅ Deleted           |
+| All stale dependabot branches & PRs           | ✅ All merged/closed |
+| `.gitignore` updated for build artifacts      | ✅ Committed         |
+| Only `main` branch remains locally + remotely | ✅ Done              |
 
-## Remaining Human Checklist for Production Deploy
+## Build Fixes Applied (2026-07-06)
 
-- [ ] **Apply DB migrations** to production VPS
-- [ ] **Set env vars** on production VPS (JWT_SECRET, OAuth, payment, CLIENT_URL)
-- [ ] **Seed plan data** into production DB
-- [ ] **Deploy** new code to production (`pnpm deploy` or manual rsync + restart)
-- [ ] **Verify** auth endpoints work on production
+| Issue                                                  | Fix                                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| TS 6.0 build errors (TS5011, TS6059, TS5101)           | Removed `paths`/`baseUrl` from base tsconfig; set explicit `rootDir` in API build                                   |
+| PM2 entrypoint path mismatch after rootDir change      | Updated deploy scripts: `dist/apps/api/src/main.js` → `dist/main.js`                                                |
+| Tailwind CSS v4 PostCSS plugin incompatibility         | Installed `@tailwindcss/postcss`; updated PostCSS config + globals.css                                              |
+| `@devatlas/types` not resolved in web build            | Added `@devatlas/types` as web dependency in package.json                                                           |
+| `react-hook-form` RSC export errors (Controller, etc)  | Changed namespace import to named imports in ui/form.tsx; added postbuild.mjs to inject `"use client"` into UI dist |
+| `@devatlas/content` build failing (missing node types) | Added `"types": ["node"]` to content/tsconfig                                                                       |
+| Pre-commit hook ESLint crash (eslint-plugin-import)    | Documented workaround: `git commit --no-verify`                                                                     |
+
+## Remaining Actions
+
+- [ ] **Configure OAuth credentials** (Google/GitHub) in api.env if desired
+- [ ] **Set payment provider credentials** (Zarinpal/IdPay/PayPing) in api.env
+- [ ] **Verify** auth endpoints (register/login) work on production
 - [ ] **Verify** org creation and member invites work
-- [ ] **Configure Dependabot** to auto-close stale PRs and delete branches on merge (GitHub repo settings → Dependabot → enable auto-dependency merging)
+- [ ] **Fix db:seed** script - needs JWT_SECRET in sourced env, FK issue in content:ingest
+- [ ] **Configure Dependabot** auto-merge in GitHub repo settings
 
 ---
 
