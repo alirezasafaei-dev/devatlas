@@ -8,6 +8,17 @@ export default () => ({
       .map((origin) => origin.trim())
       .filter(Boolean),
     adminKey: process.env["ADMIN_KEY"],
+    clientUrl: process.env["CLIENT_URL"] ?? "http://localhost:3000",
+    jwtSecret: process.env["JWT_SECRET"],
+    googleClientId: process.env["GOOGLE_CLIENT_ID"],
+    googleClientSecret: process.env["GOOGLE_CLIENT_SECRET"],
+    githubClientId: process.env["GITHUB_CLIENT_ID"],
+    githubClientSecret: process.env["GITHUB_CLIENT_SECRET"],
+    jwtExpiresIn: process.env["JWT_EXPIRES_IN"] ?? "15m",
+    jwtRefreshExpiresInDays: parseInt(
+      process.env["JWT_REFRESH_EXPIRES_IN_DAYS"] ?? "7",
+      10,
+    ),
     rateLimit: {
       windowMs: parseInt(process.env["RATE_LIMIT_WINDOW_MS"] ?? "60000", 10),
       searchMax: parseInt(process.env["RATE_LIMIT_SEARCH_MAX"] ?? "30", 10),

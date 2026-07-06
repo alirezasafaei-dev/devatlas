@@ -5,6 +5,7 @@ import { ObservabilityModule } from "./common/interceptors/observability.module"
 import configuration from "./config/configuration";
 import { envSchema } from "./config/env.validation";
 import { AiModule } from "./modules/ai/ai.module";
+import { AuthModule } from "./modules/auth/auth.module";
 import { CategoriesModule } from "./modules/categories/categories.module";
 import { ContentRelationsModule } from "./modules/content-relations/content-relations.module";
 import { DashboardModule } from "./modules/dashboard/dashboard.module";
@@ -28,6 +29,7 @@ import { ToolsModule } from "./modules/tools/tools.module";
     ObservabilityModule,
     DatabaseModule,
     AiModule,
+    AuthModule,
     ContentRelationsModule,
     DashboardModule,
     EngineModule,
