@@ -14,6 +14,11 @@ export default () => ({
     googleClientSecret: process.env["GOOGLE_CLIENT_SECRET"],
     githubClientId: process.env["GITHUB_CLIENT_ID"],
     githubClientSecret: process.env["GITHUB_CLIENT_SECRET"],
+    paymentProvider: process.env["PAYMENT_PROVIDER_DEFAULT"] ?? "MOCK",
+    zarinpalMerchantId: process.env["ZARINPAL_MERCHANT_ID"],
+    paypingApiKey: process.env["PAYPING_API_KEY"],
+    idpayApiKey: process.env["IDPAY_API_KEY"],
+    idpaySandbox: process.env["IDPAY_SANDBOX"],
     jwtExpiresIn: process.env["JWT_EXPIRES_IN"] ?? "15m",
     jwtRefreshExpiresInDays: parseInt(
       process.env["JWT_REFRESH_EXPIRES_IN_DAYS"] ?? "7",
